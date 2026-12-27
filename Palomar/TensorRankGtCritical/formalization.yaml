@@ -93,13 +93,13 @@ review:
     under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
 
 alignment:
-  namespace: "Arxiv.«0805.3777»"
+  namespace: "Arxiv0805_3777"
   statements:
     - source: "Friedland (2012, Eq. 5.1) / Catalisano–Geramita–Gimigliano (2002) supercritical generic 3-tensor rank"
-      lean: "Arxiv.«0805.3777».isGenericRank_of_gt_critical"
-      module: "FormalConjecturesProofs.TensorRankGtCritical"
+      lean: "Arxiv0805_3777.isGenericRank_of_gt_critical"
+      module: "Palomar.TensorRankGtCritical.Solution"
       status: "proved"
-      note: "Exact match to `FormalConjectures/Arxiv/0805.3777/TensorRank.lean:204` at `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`."
+      note: "Canonical-identifier Comparator alias for `Arxiv.«0805.3777».isGenericRank_of_gt_critical` in `FormalConjecturesProofs.TensorRankGtCritical`, matching `FormalConjectures/Arxiv/0805.3777/TensorRank.lean:204` at `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim."
 
 acknowledgements: >-
   Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

@@ -2,7 +2,7 @@
   "challenge_module": "Palomar.TensorRankGtCritical.Challenge",
   "solution_module": "Palomar.TensorRankGtCritical.Solution",
   "theorem_names": [
-    "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_of_gt_critical"
+    "Arxiv0805_3777.isGenericRank_of_gt_critical"
   ],
   "definition_names": [],
   "permitted_axioms": [

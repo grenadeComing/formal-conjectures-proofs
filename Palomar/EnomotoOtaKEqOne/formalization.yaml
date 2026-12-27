@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Enomoto–Ota Conjecture (k = 1 Case / Ore's Theorem 1960)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the k = 1 case of the Enomoto–Ota conjecture
+    (Ore 1960): every finite simple graph on n ≥ 1 vertices satisfying σ₂(G) ≥ n admits a
+    Hamiltonian path starting at any prescribed vertex. Matches
+    `EnomotoOtaConjecture.enomoto_ota_conjecture.variants.k_eq_one` in
+    `google-deepmind/formal-conjectures` at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C45"
+
+sources:
+  - title: "Note on Hamilton circuits"
+    authors:
+      - "Øystein Ore"
+    type: "paper"
+    location: "Amer. Math. Monthly 67 (1960), 55"
+    relationship: "formalizes"
+    author_endorsement: "n/a"
+    note: "Proves `EnomotoOtaConjecture.enomoto_ota_conjecture.variants.k_eq_one`."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Paper/EnomotoOtaConjecture.lean"
+    relationship: "builds-on"
+    note: "Reproduces `OreDegreeCondition`, `IsEndvertexPathPartition`, and `variants.k_eq_one` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `EnomotoOtaConjecture.enomoto_ota_conjecture.variants.k_eq_one`
+    using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort) with
+        LeanDiff's resident modular verification (`leandiff submit --fast/--with`) and independent
+        cold Lean 4.36.0 verification.
+      cost:
+        wall_time: "~4 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently verified by Ke Zhang using Codex (gpt-6.3-astra) and LeanDiff
+    cold verification checks.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified against unmodified upstream statement and standalone Mathlib build
+    under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "EnomotoOtaConjecture"
+  statements:
+    - source: "Ore (1960) Hamiltonian path from a prescribed vertex (k = 1 case of Enomoto–Ota)"
+      lean: "EnomotoOtaConjecture.enomoto_ota_conjecture.variants.k_eq_one"
+      module: "FormalConjecturesProofs.EnomotoOtaKEqOne"
+      status: "proved"
+      note: "Exact match to `FormalConjectures/Paper/EnomotoOtaConjecture.lean:114` at `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

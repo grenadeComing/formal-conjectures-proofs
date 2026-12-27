@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Generic Rank of Supercritical Complex 3-Tensors (Friedland Eq. 5.1)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the supercritical generic CP rank formula
+    for complex 3-tensors: for all integers 1 ≤ m₁ ≤ m₂ ≤ m₃ with (m₁ - 1)(m₂ - 1) < m₃,
+    the generic rank of C^{m₁} ⊗ C^{m₂} ⊗ C^{m₃} is min(m₃, m₁ m₂) (Friedland 2012, Eq. (5.1),
+    arXiv:0805.3777; Catalisano–Geramita–Gimigliano 2002). Matches
+    `Arxiv.«0805.3777».isGenericRank_of_gt_critical` in `google-deepmind/formal-conjectures`
+    at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim. Note this formalizes the
+    known supercritical formula (5.1), not Friedland's open Conjecture 5.1 in the subcritical range.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.AG"
+    - "math.RA"
+  msc2020:
+    - "15A69"
+    - "14N07"
+
+sources:
+  - title: "On the generic and typical ranks of 3-tensors"
+    authors:
+      - "Shmuel Friedland"
+    type: "paper"
+    location: "Linear Algebra Appl. 436 (2012), 478-497; arXiv:0805.3777 (Section 5, Eq. 5.1)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Formalizes the supercritical generic rank formula Eq. (5.1) for all (m₁-1)(m₂-1) < m₃."
+  - title: "Ranks of tensors, secant varieties of Segre varieties and fat points"
+    authors:
+      - "Maria Virginia Catalisano"
+      - "Anthony V. Geramita"
+      - "Alessandro Gimigliano"
+    type: "paper"
+    location: "Linear Algebra Appl. 355 (2002), 263-285"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Classical reference cited in formal-conjectures for isGenericRank_of_gt_critical."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/0805.3777/TensorRank.lean"
+    relationship: "builds-on"
+    note: "Reproduces `instTopologicalSpaceHolor`, `IsGenericRank`, and `isGenericRank_of_gt_critical` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `Arxiv.«0805.3777».isGenericRank_of_gt_critical`
+    using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Includes a reusable
+    97-line `RankProof.poly_generic` lemma deriving Euclidean-dense-open polynomial image coverage
+    from local open-ball coverage via ring-level Chevalley and Hilbert's Nullstellensatz.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort) with
+        LeanDiff's resident modular verification harness (`leandiff submit`) and independent
+        cold Lean 4.36.0 verification. Reused the lower-bound and reduction lemmas from an
+        earlier verified partial run.
+      cost:
+        wall_time: "~7 minutes (main run)"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently verified by Ke Zhang using Codex (gpt-6.3-astra) and LeanDiff
+    cold verification checks.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified against unmodified upstream statement and standalone Mathlib build
+    under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "Arxiv.«0805.3777»"
+  statements:
+    - source: "Friedland (2012, Eq. 5.1) / Catalisano–Geramita–Gimigliano (2002) supercritical generic 3-tensor rank"
+      lean: "Arxiv.«0805.3777».isGenericRank_of_gt_critical"
+      module: "FormalConjecturesProofs.TensorRankGtCritical"
+      status: "proved"
+      note: "Exact match to `FormalConjectures/Arxiv/0805.3777/TensorRank.lean:204` at `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

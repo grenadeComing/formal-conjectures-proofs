@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.EnomotoOtaKEqOne.Challenge",
+  "solution_module": "Palomar.EnomotoOtaKEqOne.Solution",
+  "theorem_names": [
+    "EnomotoOtaConjecture.enomoto_ota_conjecture.variants.k_eq_one"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

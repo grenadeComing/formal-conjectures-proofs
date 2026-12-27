@@ -1,0 +1,22 @@
+name = "FormalConjecturesProofs"
+version = "0.1.0"
+defaultTargets = ["FormalConjecturesProofs", "AxiomAudit"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FormalConjecturesProofs"
+
+[[lean_lib]]
+name = "AxiomAudit"
+
+[[lean_lib]]
+name = "Palomar"

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sands–Sauer–Woodrow Problem: At Most Two Colours Incident to Each Vertex"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the local two-colour case of the
+    Sands–Sauer–Woodrow problem (Galeana-Sánchez & Rojas-Monroy 2005; Georgakopoulos & Sprüssel 2009): in any finite 3-edge-coloured tournament with no rainbow directed
+    triangle where each vertex is incident to arcs of at most two colours, some vertex reaches
+    every other vertex by a monochromatic directed path. Matches
+    `SandsSauerWoodrow.sands_sauer_woodrow.variants.two_colours_at_each_vertex` in
+    `google-deepmind/formal-conjectures` at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C20"
+    - "05C15"
+
+sources:
+  - title: "Monochromatic paths and at most 2-coloured arc sets in edge-coloured tournaments"
+    authors:
+      - "Hortensia Galeana-Sánchez"
+      - "Rocío Rojas-Monroy"
+    type: "paper"
+    location: "Graphs Combin. 21 (2005), 307-317"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Proves `SandsSauerWoodrow.sands_sauer_woodrow.variants.two_colours_at_each_vertex`."
+  - title: "On 3-coloured tournaments"
+    authors:
+      - "Agelos Georgakopoulos"
+      - "Philipp Sprüssel"
+    type: "preprint"
+    location: "arXiv:0904.1967 (2009)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Short proof and exposition of the local two-colour case."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Other/SandsSauerWoodrow.lean"
+    relationship: "builds-on"
+    note: "Reproduces `MonoReachable`, `HasRainbowTriangle`, and `variants.two_colours_at_each_vertex` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of
+    `SandsSauerWoodrow.sands_sauer_woodrow.variants.two_colours_at_each_vertex` using only
+    standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort) with
+        LeanDiff's resident modular verification (`leandiff submit --fast/--with`) and independent
+        cold Lean 4.36.0 verification.
+      cost:
+        wall_time: "~4.5 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently verified by Ke Zhang using Codex (gpt-6.3-astra) and LeanDiff
+    cold verification checks.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified against unmodified upstream statement and standalone Mathlib build
+    under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "SandsSauerWoodrow"
+  statements:
+    - source: "Galeana-Sánchez & Rojas-Monroy (2005) / Georgakopoulos & Sprüssel (2009) local two-colour tournament theorem"
+      lean: "SandsSauerWoodrow.sands_sauer_woodrow.variants.two_colours_at_each_vertex"
+      module: "FormalConjecturesProofs.SandsSauerWoodrowTwoColours"
+      status: "proved"
+      note: "Exact match to `FormalConjectures/Other/SandsSauerWoodrow.lean:172` at `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

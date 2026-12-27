@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.SandsSauerWoodrowTwoColours.Challenge",
+  "solution_module": "Palomar.SandsSauerWoodrowTwoColours.Solution",
+  "theorem_names": [
+    "SandsSauerWoodrow.sands_sauer_woodrow.variants.two_colours_at_each_vertex"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

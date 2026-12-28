@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.GraphConjecture40LemmaA.Challenge",
+  "solution_module": "Palomar.GraphConjecture40LemmaA.Solution",
+  "theorem_names": [
+    "Wall40.Flow.forced_core_of_minimum_fvs"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

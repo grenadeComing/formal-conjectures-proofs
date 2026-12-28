@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Acyclicity of the Forced Incidence Core in Bipartite Graphs (Lemma A° for WoW II Conjecture 40)"
+  description: >-
+    Standalone Lean 4 / Mathlib proof of Lemma A° (Problem A°) from the public research draft
+    `cozuya/wowii-conjecture-40` on Written on the Wall II, Conjecture 40: for any finite simple
+    bipartite graph G (not necessarily connected), any minimum feedback vertex set S with residual
+    forest F = V(G) \ S, and any edge uv in F, there exists a feasible 2-incidence selection from
+    S to F with column capacities 1 at u, v and 2 elsewhere, and the subgraph of forced incidences
+    present in every feasible selection is acyclic. Note this resolves the subproblem Lemma A°
+    only; Conjecture 40 itself and the simultaneous-acyclicity step (Lemma B) remain open.
+  authors:
+    - name: "Ke Zhang"
+      github: "grenadeComing"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Ke Zhang"
+      github: "grenadeComing"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C05"
+    - "05C70"
+
+sources:
+  - title: "Independent blind Lean 4 proof of Lemma A° via colour-splitting and barrier/closed-row exchange"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Self-contained Lean 4 proof derived blindly (without access to the cozuya/wowii-conjecture-40
+      repository or paper) using bipartite colour-splitting, single-root capacity pooling, leaf-exchange
+      stability, barrier/closed-row intersection, and escape arguments. We claim an independent,
+      kernel-verified formal proof, not worldwide informal priority: an uncertified, unmerged AI prose
+      draft was previously posted in cozuya/wowii-conjecture-40 PR #12 (closed without human review or
+      Lean formalization), and earlier informal drafts (#7/#8) were returned to open status in PR #9.
+  - title: "Written on the Wall II, Conjecture 40 (Lemma A° / Problem A°)"
+    type: "web discussion"
+    location: "https://github.com/cozuya/wowii-conjecture-40/blob/290d1b28fd70038824fbba736e1bf47dd83aed01/paper/paper.tex#L499-L506"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Poses Lemma A° (prob:A) as an open subproblem verified computationally up to n ≤ 14; PR #9
+      (ATTACK.md v6) explicitly records Lemma A° as open and uncertified. No Lean 4 formalization
+      exists in that repository.
+  - title: "Written on the Wall II (Graph Conjecture 40)"
+    authors:
+      - "Ermelinda DeLaViña"
+    type: "other"
+    location: "https://cms.uhd.edu/faculty/delavinae/research/wowII/"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Original source of Conjecture 40 (p(G) + b(G) + 1 ≤ 2 f(G)), which remains open."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/WrittenOnTheWallII/GraphConjecture40.lean"
+    relationship: "builds-on"
+    note: >-
+      Conjecture 40 upstream formalization (which remains open); this entry proves the standalone
+      bipartite forced-core subproblem Lemma A° independently in pure Mathlib using only the
+      upstream `largestInducedForestSize` helper internally.
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `Wall40.Flow.forced_core_of_minimum_fvs` using only
+    standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Establishes both existence of
+    feasible selections (`∃ J, Selection G S (univ \ S) u v J`) and acyclicity of their forced
+    incidence core (`(forcedCore G S (univ \ S) u v).IsAcyclic`). Does not prove Conjecture 40
+    or the simultaneous-acyclicity step (Lemma B).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort) with
+        LeanDiff's resident modular checking harness (`leandiff submit` / `--with`) and independent
+        cold Lean 4.36.0 verification. The agent worked blindly from the Conjecture 40 statement
+        alone without access to `cozuya/wowii-conjecture-40`.
+      cost:
+        wall_time: "~60 minutes within a 2-hour Conjecture 40 exploration session"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang using Codex (gpt-6.3-astra), LeanDiff cold
+    verification checks, and raw standalone `lake env lean` replay.
+
+fidelity:
+  divergences: >-
+    None relative to Lemma A° in `cozuya/wowii-conjecture-40/paper/paper.tex#L228-239,L294-295,L499-506`
+    at commit `290d1b28fd70038824fbba736e1bf47dd83aed01`: applies to arbitrary finite simple bipartite
+    graphs (no connectivity assumption), arbitrary minimum feedback vertex sets S, and arbitrary
+    edges uv in F = V(G) \ S.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified by standalone pure-Mathlib Lean 4.36.0 compilation (`autoImplicit = false`),
+    exhaustive `Lean.collectAxioms` scan across all constants, and quantifier-by-quantifier audit
+    against `cozuya/wowii-conjecture-40/paper/paper.tex`.
+
+alignment:
+  namespace: "Wall40.Flow"
+  statements:
+    - source: "Lemma A° (acyclic forced incidence core for bipartite graphs with a minimum FVS)"
+      lean: "Wall40.Flow.forced_core_of_minimum_fvs"
+      module: "FormalConjecturesProofs.GraphConjecture40LemmaA"
+      status: "proved"
+      note: "Exact match to `cozuya/wowii-conjecture-40/paper/paper.tex#L499-L506`."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

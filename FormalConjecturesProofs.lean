@@ -3,3 +3,4 @@ module
 public import FormalConjecturesProofs.TensorRankGtCritical
 public import FormalConjecturesProofs.EnomotoOtaKEqOne
 public import FormalConjecturesProofs.SandsSauerWoodrowTwoColours
+public import FormalConjecturesProofs.GraphConjecture40LemmaA

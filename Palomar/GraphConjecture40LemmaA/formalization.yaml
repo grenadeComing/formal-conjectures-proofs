@@ -27,16 +27,21 @@ classification:
     - "05C70"
 
 sources:
-  - title: "Independent blind Lean 4 proof of Lemma A° via colour-splitting and barrier/closed-row exchange"
+  - title: "Lean 4 proof of Lemma A° via colour-splitting and barrier/closed-row exchange"
     type: "original-proof"
     relationship: "other"
     note: >-
-      Self-contained Lean 4 proof derived blindly (without access to the cozuya/wowii-conjecture-40
-      repository or paper) using bipartite colour-splitting, single-root capacity pooling, leaf-exchange
-      stability, barrier/closed-row intersection, and escape arguments. We claim an independent,
-      kernel-verified formal proof, not worldwide informal priority: an uncertified, unmerged AI prose
-      draft was previously posted in cozuya/wowii-conjecture-40 PR #12 (closed without human review or
-      Lean formalization), and earlier informal drafts (#7/#8) were returned to open status in PR #9.
+      Self-contained Lean 4 proof using bipartite colour-splitting, single-root capacity pooling,
+      leaf-exchange stability, barrier/closed-row intersection, and escape arguments. The agent
+      started from the Graph Conjecture 40 statement (and inspected three specialized LeanDiff
+      candidates), consulted the public `cozuya/wowii-conjecture-40` manuscript during the session
+      to identify the open subproblem Lemma A° in the bipartite approach, developed and checked a
+      Lean 4 proof for a maximum induced forest, and we subsequently transferred the theorem to the
+      minimum feedback vertex set formulation. We credit `cozuya/wowii-conjecture-40` for the
+      approach and subproblem statement and make no claim of blind discovery or worldwide informal
+      priority: an uncertified, unmerged AI prose draft was previously posted in
+      `cozuya/wowii-conjecture-40` PR #12 (closed without human review or Lean formalization), and
+      earlier informal drafts (#7/#8) were returned to open status in PR #9.
   - title: "Written on the Wall II, Conjecture 40 (Lemma A° / Problem A°)"
     type: "web discussion"
     location: "https://github.com/cozuya/wowii-conjecture-40/blob/290d1b28fd70038824fbba736e1bf47dd83aed01/paper/paper.tex#L499-L506"
@@ -83,8 +88,10 @@ automation:
       tool_setup: >-
         Autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort) with
         LeanDiff's resident modular checking harness (`leandiff submit` / `--with`) and independent
-        cold Lean 4.36.0 verification. The agent worked blindly from the Conjecture 40 statement
-        alone without access to `cozuya/wowii-conjecture-40`.
+        cold Lean 4.36.0 verification. The agent started from the Graph Conjecture 40 statement,
+        consulted the public `cozuya/wowii-conjecture-40` manuscript during the session to identify
+        the open subproblem Lemma A°, and wrote and checked the Lean 4 proof independently (no Lean
+        formalization or certified proof existed in that repository).
       cost:
         wall_time: "~60 minutes within a 2-hour Conjecture 40 exploration session"
         spend_usd: "subscription-based"

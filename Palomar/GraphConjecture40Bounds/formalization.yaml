@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Unconditional Bounds (n ≤ 13, f ≤ 8, b ≤ 13, α ≤ 6) and 14-Vertex Signature for WoW II Conjecture 40"
+  description: >-
+    Standalone Lean 4 / Mathlib proof establishing seven unconditional sufficient conditions for
+    Written on the Wall II, Conjecture 40 (`⌈(p(G) + b(G) + 1) / 2⌉ ≤ f(G)` for finite connected
+    nontrivial graphs): `Wall40.Block.eight_full` proves the conjecture whenever `f(G) ≤ 8`,
+    `b(G) ≤ 13`, `α(G) ≤ 6`, `|V(G)| ≤ 13`, `|V(G)| ≤ f(G) + 4` (feedback vertex number ≤ 4),
+    `b(G) ≤ f(G) + 3`, or `f(G) ≤ p(G) + 3`. In addition, `Wall40.Block.counterexample_fourteen_signature`
+    proves that any counterexample on at most 14 vertices yields a connected bipartite 14-vertex
+    counterexample with `(n, b, f, p) = (14, 14, 9, 4)`. The full conjecture remains open for
+    `n ≥ 14, f ≥ 9`.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C05"
+    - "05C38"
+    - "05C70"
+
+sources:
+  - title: "Original Lean 4 structural proof of unconditional bounds and minimal-counterexample reductions for Conjecture 40"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Self-contained pure-Mathlib Lean 4 proof developed across two autonomous exploration rounds
+      (building on our Wave 1 verified modules and extending them offline in Round 2 with zero
+      network/web access). Uses minimal-order edge-maximal counterexample reductions, longest-path
+      attachment and rotation bounds, cut-vertex and twin-vertex elimination, feedback-vertex-set
+      bounds, and bipartite incidence analysis without brute-force graph enumeration.
+  - title: "Written on the Wall II (Graph Conjecture 40)"
+    authors:
+      - "Ermelinda DeLaViña"
+    type: "other"
+    location: "https://cms.uhd.edu/faculty/delavinae/research/wowII/"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Original source of Conjecture 40 (p(G) + b(G) + 1 ≤ 2 f(G)), which remains open."
+  - title: "Public community discussions and partial results on Conjecture 40"
+    type: "web discussion"
+    location: "https://github.com/google-deepmind/formal-conjectures/issues/4702"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior public status notes (summarized offline in the Round 2 task brief) include computational
+      checks up to n ≤ 11 (formal-conjectures #4702), cozuya/wowii-conjecture-40 (including
+      Issue #13), and the Dec 26, 2026 Fang preprint proving f ≤ 5.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/WrittenOnTheWallII/GraphConjecture40.lean"
+    relationship: "builds-on"
+    note: "Reproduces the exact upstream `SimpleGraph` invariants (`largestInducedForestSize`, `largestInducedBipartiteSubgraphSize`, `b`, `IsPathCover`, `pathCoverNumber`)."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `Wall40.Block.eight_full` and
+    `Wall40.Block.counterexample_fourteen_signature` (backed internally by `Wall40R2.Block.frontier_two`)
+    using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Does not resolve the
+    full open Conjecture 40 for n ≥ 14, f ≥ 9.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Two-round autonomous Lean 4 research lane using Codex CLI (gpt-6.3-astra, xhigh effort)
+        with LeanDiff's modular checking harness (`leandiff submit` / `--with`) and independent cold
+        Lean 4.36.0 verification. Round 2 ran strictly offline (zero web/network calls) inheriting
+        our own Wave 1 verified Lean modules and brief offline status summaries in `TARGET.md`
+        (noting FC #4702, cozuya #13, and Fang's f ≤ 5 preprint).
+      cost:
+        wall_time: "~86 minutes (Round 2, building on ~2h Round 1)"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via raw standalone Lean 4.36.0 compilation and
+    exhaustive `Lean.collectAxioms` inspection.
+
+fidelity:
+  divergences: >-
+    None relative to the `SimpleGraph` definitions in `google-deepmind/formal-conjectures` at
+    commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`. Proves unconditional partial cases and the
+    14-vertex minimal-counterexample signature rather than the full open conjecture.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently replayed with raw `lake env lean` (`Elab.async false`, `autoImplicit = false`)
+    and exhaustive `Lean.collectAxioms` audit.
+
+alignment:
+  namespace: "Wall40.Block"
+  statements:
+    - source: "Seven unconditional sufficient conditions for WoW II Conjecture 40 (f ≤ 8, b ≤ 13, α ≤ 6, n ≤ 13, n ≤ f+4, b ≤ f+3, f ≤ p+3)"
+      lean: "Wall40.Block.eight_full"
+      module: "Palomar.GraphConjecture40Bounds.Solution"
+      status: "proved"
+    - source: "Unique bipartite (14, 14, 9, 4) signature for any Conjecture 40 counterexample on ≤ 14 vertices"
+      lean: "Wall40.Block.counterexample_fourteen_signature"
+      module: "Palomar.GraphConjecture40Bounds.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

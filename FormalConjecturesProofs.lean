@@ -1,6 +1,15 @@
 module
 
 public import FormalConjecturesProofs.TensorRankGtCritical
+public import FormalConjecturesProofs.TensorRankEqCritical
+public import FormalConjecturesProofs.TensorRankMaxTwo
 public import FormalConjecturesProofs.EnomotoOtaKEqOne
 public import FormalConjecturesProofs.SandsSauerWoodrowTwoColours
 public import FormalConjecturesProofs.GraphConjecture40LemmaA
+public import FormalConjecturesProofs.GraphConjecture40Bounds
+public import FormalConjecturesProofs.TrinomialSeriesIntegralityTwo
+public import FormalConjecturesProofs.ForestCuts29Twelfths
+public import FormalConjecturesProofs.PCPTwoDecidable
+public import FormalConjecturesProofs.ErdosHananiPacking
+public import FormalConjecturesProofs.NakaiCurve
+public import FormalConjecturesProofs.QubitBinegativity

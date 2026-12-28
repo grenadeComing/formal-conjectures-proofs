@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.PCPTwoDecidable.Challenge",
+  "solution_module": "Palomar.PCPTwoDecidable.Solution",
+  "theorem_names": [
+    "PostCorrespondenceProblem.pcp_two_decidable"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

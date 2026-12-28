@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Binegativity of Two-Qubit Density Matrices (Open Quantum Problem 18)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the two-qubit binegativity theorem
+    (`OpenQuantumProblem18.qubit_binegativity`, Audenaert–Plenio–Eisert 2003; Ishizaka 2004):
+    for every two-qubit density matrix σ on C^2 ⊗ C^2, the partial transpose of |σ^{T_2}|
+    (defined via the continuous functional calculus) is positive semidefinite. Matches
+    `FormalConjectures/OpenQuantumProblems/18.lean` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math.FA"
+  msc2020:
+    - "81P40"
+    - "15B57"
+
+sources:
+  - title: "Entanglement cost under positive-partial-transpose-preserving operations"
+    authors:
+      - "Koenraad Audenaert"
+      - "Martin B. Plenio"
+      - "Jens Eisert"
+    type: "paper"
+    location: "Physical Review Letters 90 (2003), 027901; arXiv:quant-ph/0207146"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Establishes binegativity of two-qubit states (also Ishizaka 2004, Phys. Rev. A 69, 020301)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/OpenQuantumProblems/18.lean"
+    relationship: "builds-on"
+    note: "Matches `IsDensityMatrix`, `partialTranspose`, and `qubit_binegativity` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `OpenQuantumProblem18.qubit_binegativity` via local
+    filtering (`SL(2, C) ⊗ SL(2, C)`) and spectral reduction of the partial transpose, using only
+    standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Started from
+        scratch on the upstream statement.
+      cost:
+        wall_time: "~13 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via standalone Mathlib compilation and
+    `#print axioms` audit.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "OpenQuantumProblem18"
+  statements:
+    - source: "Two-qubit binegativity theorem (Open Quantum Problem 18)"
+      lean: "OpenQuantumProblem18.qubit_binegativity"
+      module: "Palomar.QubitBinegativity.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

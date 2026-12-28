@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős–Hanani Packing Theorem (Rödl's Nibble, 1985)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of Rödl's theorem (1985) resolving the Erdős–Hanani
+    packing conjecture (1963): for every fixed 2 <= r < k, the maximum size m(n, k, r) of a
+    family of k-subsets of [n] covering every r-subset at most once satisfies
+    m(n, k, r) / (C(n, r) / C(k, r)) -> 1 as n -> infinity. Matches
+    `ErdosHanani.erdos_hanani_packing` in `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05B40"
+    - "05D40"
+
+sources:
+  - title: "On a packing and covering problem"
+    authors:
+      - "Vojtěch Rödl"
+    type: "paper"
+    location: "European Journal of Combinatorics 6(1) (1985), 69-78"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Proves the Erdős–Hanani packing conjecture via the probabilistic nibble method."
+  - title: "On a limit theorem in combinatorical analysis"
+    authors:
+      - "Paul Erdős"
+      - "Haim Hanani"
+    type: "paper"
+    location: "Publicationes Mathematicae Debrecen 10 (1963), 10-13"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Original conjecture."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/ErdosHananiConjecture.lean"
+    relationship: "builds-on"
+    note: "Matches `IsPacking`, `maxPacking`, and `erdos_hanani_packing` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `ErdosHanani.erdos_hanani_packing` using only
+    standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Does not include the companion
+    covering theorem `erdos_hanani_covering`.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Started from
+        scratch on the upstream statement.
+      cost:
+        wall_time: "~13 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via standalone Mathlib compilation and
+    `#print axioms` audit.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "ErdosHanani"
+  statements:
+    - source: "Rödl (1985) proof of the Erdős–Hanani packing conjecture"
+      lean: "ErdosHanani.erdos_hanani_packing"
+      module: "Palomar.ErdosHananiPacking.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

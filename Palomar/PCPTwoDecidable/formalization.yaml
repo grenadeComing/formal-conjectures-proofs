@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Decidability of the 2-Pair Post Correspondence Problem (`PCP(2)`)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the decidability of the Post Correspondence
+    Problem for instances of size 2 (`PostCorrespondenceProblem.pcp_two_decidable`,
+    Ehrenfeucht–Karhumäki–Rozenberg 1982; Halava–Harju–Hirvensalo 2002). Constructs an explicit
+    primitive-recursive decision procedure (`PrimrecRel` + explicit primitive-recursive upper bound
+    on minimal solution length) witnessing `ComputablePred (HasFixedSizePCPSolution 2)`. Matches
+    `FormalConjectures/Wikipedia/PostCorrespondenceProblem.lean` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "cs.FL"
+    - "cs.LO"
+  msc2020:
+    - "68Q45"
+    - "03D05"
+    - "68R15"
+
+sources:
+  - title: "The (generalized) Post correspondence problem with lists consisting of two words is decidable"
+    authors:
+      - "Andrzej Ehrenfeucht"
+      - "Juhani Karhumäki"
+      - "Grzegorz Rozenberg"
+    type: "paper"
+    location: "Theoretical Computer Science 21(2) (1982), 119-144"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Classical decidability theorem for PCP(2)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/PostCorrespondenceProblem.lean"
+    relationship: "builds-on"
+    note: "Matches `HasPCPSolution`, `HasFixedSizePCPSolution`, and `pcp_two_decidable` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 constructive `ComputablePred` proof of
+    `PostCorrespondenceProblem.pcp_two_decidable` via primitive-recursive bounded word search,
+    using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Started from
+        scratch on the upstream statement.
+      cost:
+        wall_time: "~24 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via standalone Mathlib compilation and
+    `#print axioms` audit.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "PostCorrespondenceProblem"
+  statements:
+    - source: "Ehrenfeucht–Karhumäki–Rozenberg (1982) decidability of PCP(2)"
+      lean: "PostCorrespondenceProblem.pcp_two_decidable"
+      module: "Palomar.PCPTwoDecidable.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

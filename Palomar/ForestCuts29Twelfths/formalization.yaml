@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Forest Cuts in Sparse Graphs Below 29n/12 Edges (Progress on Kaneko / arXiv:2409.17724)"
+  description: >-
+    Standalone Lean 4 / Mathlib proof establishing an improved edge-density bound toward the open
+    forest-cut conjecture (`m < 3n - 6`, Kaneko 2003; Chernyshev–Rauch–Rautenbach 2024,
+    arXiv:2409.17724): every finite simple graph on n vertices satisfying `m + 6 < 3n` and
+    `12m < 29n` admits a forest cut (`FC.forestCut29`). In particular, `m < 29n/12` (~2.4167n)
+    alone suffices for all n >= 11 (`FC.forestCut_large`), the full `m < 3n - 6` conjecture holds
+    for all n <= 11 (`FC.forestCut_small`), and the result strictly implies the previously known
+    11n/5 - 18/5 (Chernyshev–Rauch–Rautenbach 2024), (9n - 15)/4 (Botler et al. 2025), and
+    (19n - 28)/8 = 2.375n - 3.5 (Bogdanov et al., arXiv:2505.16179) bounds
+    (`FC.forestCut_recovers19`). The full `3n - 6` conjecture remains open for n >= 12.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C40"
+    - "05C05"
+    - "05C35"
+
+sources:
+  - title: "Original Lean 4 discharging/irreducibility proof of the 29n/12 forest-cut threshold"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Self-contained proof developed offline from scratch (zero web search or external proof
+      consultation) using strong minimal-counterexample reductions, reducible configurations,
+      degree/neighborhood/twin structural constraints, and global edge-counting bounds.
+  - title: "Forest Cuts in Sparse Graphs"
+    authors:
+      - "Vsevolod Chernyshev"
+      - "Johannes Rauch"
+      - "Dieter Rautenbach"
+    type: "paper"
+    location: "https://arxiv.org/abs/2409.17724"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Conjectures m < 3n - 6 (independently proposed by Kaneko 2003) and proves m < 11n/5 - 18/5."
+  - title: "Improved bounds on forest cuts in sparse graphs"
+    authors:
+      - "Ilya Bogdanov"
+      - "et al."
+    type: "paper"
+    location: "https://arxiv.org/abs/2505.16179"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Prior published bound m < (19n - 28)/8 (2.375n - 3.5), strictly implied by `FC.forestCut_recovers19`."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/2409.17724/ForestCuts.lean"
+    relationship: "builds-on"
+    note: "Reproduces `Arxiv.«2409.17724».IsForestCut` verbatim and proves partial threshold theorems toward the open `forest_cut_of_edges_lt` conjecture."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `FC.forestCut29`, `FC.forestCut_large`,
+    `FC.forestCut_small`, and `FC.forestCut_recovers19` using only standard axioms
+    (`propext`, `Classical.choice`, `Quot.sound`). Does not settle the full open `m < 3n - 6`
+    conjecture for n >= 12 with `ceil(29n/12) <= m <= 3n - 7`.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with` / `witness --rescan`) and independent cold Lean 4.36.0
+        verification.
+      cost:
+        wall_time: "~55 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via raw standalone Lean 4.36.0 compilation and
+    `#print axioms` checks.
+
+fidelity:
+  divergences: >-
+    None relative to `Arxiv.«2409.17724».IsForestCut` in `google-deepmind/formal-conjectures` at
+    commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`. Proves the partial threshold
+    `m < min(3n - 6, 29n/12)` rather than the full open `m < 3n - 6` conjecture.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified via standalone pure-Mathlib Lean 4.36.0 compilation (`autoImplicit = false`)
+    and `#print axioms` checks on all four exported theorems.
+
+alignment:
+  namespace: "FC"
+  statements:
+    - source: "Forest cuts for graphs with m < min(3n - 6, 29n/12)"
+      lean: "FC.forestCut29"
+      module: "Palomar.ForestCuts29Twelfths.Solution"
+      status: "proved"
+    - source: "Forest cuts for n >= 11 with m < 29n/12"
+      lean: "FC.forestCut_large"
+      module: "Palomar.ForestCuts29Twelfths.Solution"
+      status: "proved"
+    - source: "Full m < 3n - 6 forest-cut conjecture for n <= 11"
+      lean: "FC.forestCut_small"
+      module: "Palomar.ForestCuts29Twelfths.Solution"
+      status: "proved"
+    - source: "Recovery of Bogdanov et al. (arXiv:2505.16179) bound m < (19n - 28)/8 for n >= 4"
+      lean: "FC.forestCut_recovers19"
+      module: "Palomar.ForestCuts29Twelfths.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

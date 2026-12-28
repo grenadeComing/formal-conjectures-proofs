@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.TrinomialSeriesIntegralityTwo.Challenge",
+  "solution_module": "Palomar.TrinomialSeriesIntegralityTwo.Solution",
+  "theorem_names": [
+    "Arxiv2603_29973.integrality_two"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

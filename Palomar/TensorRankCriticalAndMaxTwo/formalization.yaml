@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Critical Generic Rank and 2 × m × n Maximal Rank of Complex 3-Tensors (Friedland, arXiv:0805.3777)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of two general-dimension complex 3-tensor rank
+    theorems from `FormalConjectures/Arxiv/0805.3777/TensorRank.lean` (commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`): (1) `isGenericRank_of_eq_critical`: for all
+    3 <= m1 <= m2, the generic CP rank at critical dimension m3 = (m1 - 1)(m2 - 1) is
+    (m1 - 1)(m2 - 1) + 1 (Strassen 1983; Lickteig 1985; Friedland 2012); and (2)
+    `isMaxRank_two`: for all 2 <= m <= n, the maximal CP rank of complex 2 x m x n tensors is
+    m + min(m, floor(n/2)) (Grigoriev 1978; Ja'Ja' 1979). Together with our companion submission
+    for `isGenericRank_of_gt_critical`, this completes three general-dimension theorems in
+    `TensorRank.lean`.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.AG"
+    - "math.RA"
+  msc2020:
+    - "15A69"
+    - "14N07"
+
+sources:
+  - title: "On the generic and typical ranks of 3-tensors"
+    authors:
+      - "Shmuel Friedland"
+    type: "paper"
+    location: "Linear Algebra Appl. 436 (2012), 478-497; arXiv:0805.3777"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Collects both the critical generic rank theorem and the 2 × m × n maximal rank theorem."
+  - title: "Optimal evaluation of pairs of bilinear forms"
+    authors:
+      - "Joseph Ja'Ja'"
+    type: "paper"
+    location: "SIAM Journal on Computing 8(3) (1979), 443-462"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Maximal rank of complex 2 × m × n tensors (also Grigoriev 1978)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/0805.3777/TensorRank.lean"
+    relationship: "builds-on"
+    note: "Matches `instTopologicalSpaceHolor`, `IsGenericRank`, `IsMaxRank`, `isGenericRank_of_eq_critical`, and `isMaxRank_two` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proofs of `Arxiv.«0805.3777».isGenericRank_of_eq_critical`
+    and `Arxiv.«0805.3777».isMaxRank_two` using only standard axioms (`propext`,
+    `Classical.choice`, `Quot.sound`). The critical generic rank proof inherits and projects the
+    supercritical upper-bound framework from our companion `TensorRankGtCritical` formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lanes (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Seeded with
+        our own Wave 1 `TensorRankGtCritical` module (`TensorGT.lean`).
+      cost:
+        wall_time: "~7 minutes (eq_critical) + ~11 minutes (isMaxRank_two)"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via standalone Mathlib compilation and
+    `#print axioms` audit.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "Arxiv0805_3777"
+  statements:
+    - source: "Critical generic CP rank of complex 3-tensors (m₃ = (m₁ - 1)(m₂ - 1), 3 ≤ m₁ ≤ m₂)"
+      lean: "Arxiv0805_3777.isGenericRank_of_eq_critical"
+      module: "Palomar.TensorRankCriticalAndMaxTwo.Solution"
+      status: "proved"
+    - source: "Maximal CP rank of 2 × m × n complex 3-tensors (2 ≤ m ≤ n)"
+      lean: "Arxiv0805_3777.isMaxRank_two"
+      module: "Palomar.TensorRankCriticalAndMaxTwo.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

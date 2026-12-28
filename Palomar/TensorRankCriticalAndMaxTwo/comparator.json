@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Palomar.TensorRankCriticalAndMaxTwo.Challenge",
+  "solution_module": "Palomar.TensorRankCriticalAndMaxTwo.Solution",
+  "theorem_names": [
+    "Arxiv0805_3777.isGenericRank_of_eq_critical",
+    "Arxiv0805_3777.isMaxRank_two"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

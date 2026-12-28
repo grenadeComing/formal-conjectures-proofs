@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.QubitBinegativity.Challenge",
+  "solution_module": "Palomar.QubitBinegativity.Solution",
+  "theorem_names": [
+    "OpenQuantumProblem18.qubit_binegativity"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

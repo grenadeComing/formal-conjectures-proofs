@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.NakaiCurve.Challenge",
+  "solution_module": "Palomar.NakaiCurve.Solution",
+  "theorem_names": [
+    "NakaiConjecture.mount_villamayor_curve_theorem"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

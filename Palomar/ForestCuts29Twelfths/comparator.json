@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Palomar.ForestCuts29Twelfths.Challenge",
+  "solution_module": "Palomar.ForestCuts29Twelfths.Solution",
+  "theorem_names": [
+    "FC.forestCut29",
+    "FC.forestCut_large",
+    "FC.forestCut_small",
+    "FC.forestCut_recovers19"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

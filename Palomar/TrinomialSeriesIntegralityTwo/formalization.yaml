@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Integrality and Positivity for Zhi-Wei Sun's Type X Trinomial Partial Sum (arXiv:2603.29973, Conjecture 2.3(i))"
+  description: >-
+    Standalone Lean 4 / Mathlib proof of `Arxiv.«2603.29973».integrality_two` from
+    `google-deepmind/formal-conjectures` (commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`),
+    establishing the integrality and positivity part of Conjecture 2.3(i) of Zhi-Wei Sun
+    (arXiv:2603.29973): for every positive integer n, the scaled alternating partial sum
+    sum_{k=0}^{n-1} (-1)^k (585k + 136) 85^{2(n-1-k)} C(2k,k) T_k(8,-9) T_{2k}(7,-9) is a
+    positive integer multiple of 2 n C(2n,n), where T_n(b,c) is the generalized central
+    trinomial coefficient. Note that Conjecture 2.3(i) in the paper also states a parity
+    criterion (odd iff n = 2^a, a >= 1) and Conjecture 2.3(ii) states a mod p^2 supercongruence,
+    which are not included in this theorem.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11B65"
+    - "11A07"
+    - "05A10"
+
+sources:
+  - title: "Original Lean 4 proof via quadratic Lyapunov energy bounds and bivariate Laurent-series creative telescoping"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Self-contained proof discovered offline from scratch (no web search or external proof
+      consultation). Positivity for all n >= 7 follows from a decreasing quadratic Lyapunov energy
+      for the 3-term recurrence of T_n(b, -9), yielding |T_n(8,-9)| <= 10^n and |T_{2n}(7,-9)| <= 85^n
+      (with n <= 7 verified by kernel reduction). Divisibility by d = 2 n C(2n,n) is proved by
+      constructing an explicit bivariate formal-Laurent-series creative-telescoping identity over
+      ZMod (8*d) giving d * diag_n = 8 * S_n, then cancelling the factor 8 via a ZMod 8
+      differential degree-support vanishing argument.
+  - title: "Various conjectural series identities"
+    authors:
+      - "Zhi-Wei Sun"
+    type: "paper"
+    location: "https://arxiv.org/abs/2603.29973 (Conjecture 2.3(i), p. 4)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Poses Conjecture 2.3(i) as an open conjecture (marked `research open` in formal-conjectures)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean"
+    relationship: "builds-on"
+    note: "Matches `Arxiv.«2603.29973».T` and `Arxiv.«2603.29973».integrality_two` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free Lean 4.36.0 proof of `Arxiv.«2603.29973».integrality_two` (integrality
+    and positivity part of Sun's Conjecture 2.3(i) for all n > 0) using only standard axioms
+    (`propext`, `Classical.choice`, `Quot.sound`). Does not prove the parity clause of Conjecture
+    2.3(i) or the mod p^2 supercongruence of Conjecture 2.3(ii).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular verification harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Started from
+        scratch on the upstream statement and 9 initial LeanDiff D3 candidate points (n in
+        {1,2,3,4,6,136,584,585,586}).
+      cost:
+        wall_time: "~34 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang using standalone pure-Mathlib Lean 4.36.0
+    compilation, transitive `Lean.collectAxioms` inspection, and exact `Kernel.isDefEq` type
+    matching against upstream `FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean`.
+
+fidelity:
+  divergences: >-
+    None relative to `Arxiv.«2603.29973».integrality_two` in `google-deepmind/formal-conjectures`
+    at commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`. Matches the integrality and positivity
+    clause of Conjecture 2.3(i) in arXiv:2603.29973 v3 verbatim (the separate parity clause in the
+    paper is omitted, matching the upstream formalization docstring).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified via standalone Mathlib build (`autoImplicit = false`), exhaustive
+    `Lean.collectAxioms` check, and exact kernel defeq comparison against frozen upstream.
+
+alignment:
+  namespace: "Arxiv2603_29973"
+  statements:
+    - source: "Zhi-Wei Sun (arXiv:2603.29973, Conjecture 2.3(i), integrality and positivity)"
+      lean: "Arxiv2603_29973.integrality_two"
+      module: "Palomar.TrinomialSeriesIntegralityTwo.Solution"
+      status: "proved"
+      note: "Canonical-identifier Comparator wrapper for `Arxiv.«2603.29973».integrality_two`."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

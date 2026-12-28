@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Palomar.GraphConjecture40Bounds.Challenge",
+  "solution_module": "Palomar.GraphConjecture40Bounds.Solution",
+  "theorem_names": [
+    "Wall40.Block.eight_full",
+    "Wall40.Block.counterexample_fourteen_signature"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

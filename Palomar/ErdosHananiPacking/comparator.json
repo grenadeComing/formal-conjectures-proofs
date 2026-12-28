@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.ErdosHananiPacking.Challenge",
+  "solution_module": "Palomar.ErdosHananiPacking.Solution",
+  "theorem_names": [
+    "ErdosHanani.erdos_hanani_packing"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

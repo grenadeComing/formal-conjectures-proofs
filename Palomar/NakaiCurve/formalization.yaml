@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Mount–Villamayor Theorem (Nakai's Conjecture for Complex Algebraic Curves)"
+  description: >-
+    Standalone Lean 4 / Mathlib formalization of the Mount–Villamayor theorem (1973), proving
+    Nakai's conjecture for complex algebraic curves: if R is a finitely generated integral
+    C-algebra of Krull dimension 1 whose ring of Grothendieck differential operators is generated
+    by C-linear derivations and multiplications, then R is a regular ring. Matches
+    `NakaiConjecture.mount_villamayor_curve_theorem` in `google-deepmind/formal-conjectures` at
+    commit `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` verbatim.
+  authors:
+    - "Ke Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ke Zhang"
+
+classification:
+  arxiv:
+    - "math.AC"
+    - "math.AG"
+  msc2020:
+    - "13N10"
+    - "14H20"
+    - "13H05"
+
+sources:
+  - title: "On a conjecture of Y. Nakai"
+    authors:
+      - "Kenneth R. Mount"
+      - "Orlando E. Villamayor"
+    type: "paper"
+    location: "Osaka Journal of Mathematics 10 (1973), 325-327"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Resolves Nakai's conjecture for dimension 1 (complex algebraic curves)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/NakaiConjecture.lean"
+    relationship: "builds-on"
+    note: "Matches `grothendieckDiffOps`, `IsDiffOpsGeneratedByDerivations`, and `mount_villamayor_curve_theorem` verbatim."
+
+formalization:
+  scope: >-
+    Complete, sorry-free, universe-polymorphic Lean 4.36.0 proof of
+    `NakaiConjecture.mount_villamayor_curve_theorem` via Noether normalization, finite
+    normalization, and derivation extensions, using only standard axioms
+    (`propext`, `Classical.choice`, `Quot.sound`). The general higher-dimensional Nakai
+    conjecture remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra (xhigh)"
+      framework: "Codex CLI + LeanDiff verification harness"
+      tool_setup: >-
+        Autonomous offline Lean 4 research lane (workspace-write sandbox, zero network/web access)
+        using Codex CLI (gpt-6.3-astra, xhigh effort) with LeanDiff's modular checking harness
+        (`leandiff submit` / `--with`) and independent cold Lean 4.36.0 verification. Started from
+        scratch on the upstream statement.
+      cost:
+        wall_time: "~14 minutes"
+        spend_usd: "subscription-based"
+        hardware: "GCP c2d-standard-16"
+  spend_usd: "subscription-based"
+  notes: >-
+    Directed and independently audited by Ke Zhang via standalone Mathlib compilation and
+    `#print axioms` audit.
+
+fidelity:
+  divergences: >-
+    None relative to `google-deepmind/formal-conjectures` at commit
+    `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ke Zhang"
+  notes: >-
+    Independently verified under Lean 4.36.0 with `autoImplicit = false` and `#print axioms`.
+
+alignment:
+  namespace: "NakaiConjecture"
+  statements:
+    - source: "Mount–Villamayor (1973) theorem (Nakai's conjecture for complex algebraic curves)"
+      lean: "NakaiConjecture.mount_villamayor_curve_theorem"
+      module: "Palomar.NakaiCurve.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, google-deepmind/formal-conjectures, and the LeanDiff verification toolkit.

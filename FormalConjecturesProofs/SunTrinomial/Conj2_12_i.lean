@@ -1,6 +1,10 @@
-import SunTrinomialProofs.Defs
+module
+
+public import FormalConjecturesProofs.SunTrinomial.Defs
 
 /-! Formal Lean 4 proof of Conjecture 2.12(i) from Zhi-Wei Sun, `arXiv:2603.29973v3`. -/
+
+@[expose] public section
 
 namespace SunTrinomialProofs.Conj2_12_i
 

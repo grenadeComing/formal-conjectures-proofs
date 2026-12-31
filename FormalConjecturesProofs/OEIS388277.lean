@@ -14,7 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Counterexample to the multiples-of-three conjecture in OEIS A388277
@@ -24,6 +26,8 @@ Source https://oeis.org/A388277
 We evaluate both divisor functions multiplicatively on prime powers.
 This avoids enumerating 49,545,216 divisors. All computations are kernel checked.
 -/
+
+@[expose] public section
 
 namespace OeisA388277
 

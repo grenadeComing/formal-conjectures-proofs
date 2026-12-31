@@ -1,13 +1,16 @@
-import SunTrinomialProofs.Defs
+module
 
-/-! Formal Lean 4 proof of Conjecture 2.2(i) from Zhi-Wei Sun, `arXiv:2603.29973v3`. -/
+public import FormalConjecturesProofs.SunTrinomial.Defs
 
-namespace SunTrinomialProofs.Conj2_2_i
+/-! Formal Lean 4 proof of Conjecture 2.3(i) from Zhi-Wei Sun, `arXiv:2603.29973v3`. -/
+
+@[expose] public section
+
+namespace SunTrinomialProofs.Conj2_3_i
 
 set_option maxHeartbeats 3000000
 set_option maxRecDepth 8192
 set_option Elab.async false
-
 
 
 section
@@ -1195,627 +1198,389 @@ theorem integrality_two_proved (n : ℕ) (hn : 0 < n) : ∃ z : ℤ, 0 < z ∧
   (goal_iff n hn).mpr (divides n hn)
 
 end Trin
-open Trin
-open Arxiv.«2603.29973» Finset
-namespace SunOne
-
-noncomputable def S (n : ℕ) : ℤ :=
-  ∑ k ∈ range n, (24 * k + 5) * 76 ^ (2 * (n - 1 - k)) *
-      ((Nat.centralBinom k : ℤ) * T k 1 (-12) * T (2 * k) 8 (-3))
-
-theorem stepS (n : ℕ) :
-    S (n+1) = 5776 * S n +
-      (24 * n + 5) * (((n.centralBinom:ℤ) * T n 1 (-12) * T (2*n) 8 (-3))) := by
-  unfold S
-  rw [sum_range_succ, mul_sum]
-  congr 1
-  · refine sum_congr rfl fun k hk => ?_
-    have h : 2 * (n + 1 - 1 - k) = 2 * (n - 1 - k) + 2 := by
-      have := mem_range.mp hk
-      omega
-    rw [h, pow_add]
-    ring
-  · simp
-
-def nextT (b c : ℤ) (n : ℕ) (v : ℤ × ℤ) : ℤ × ℤ :=
-  (v.2, ((2*n+3)*b*v.2 - (n+1)*(b^2-4*c)*v.1) / (n+2))
-
-theorem nextT_eq (b c : ℤ) (n : ℕ) :
-    nextT b c n (T n b c, T (n+1) b c) =
-      (T (n+1) b c, T (n+2) b c) := by
-  unfold nextT
-  dsimp
-  rw [← recT, Int.mul_ediv_cancel_left _ (by omega)]
-abbrev State := ℤ × ℤ × (ℤ × ℤ) × (ℤ × ℤ)
-
-noncomputable def run : ℕ → State :=
-  Nat.rec (motive := fun _ => State)
-    (0, 1, (1,1), (1,8))
-    (fun n v =>
-    (5776*v.1 + (24*n+5)*((v.2.1*v.2.2.1.1*v.2.2.2.1)),
-      nextB n v.2.1, nextT 1 (-12) n v.2.2.1,
-      nextT 8 (-3) (2*n+1) (nextT 8 (-3) (2*n) v.2.2.2)))
-
-theorem run_eq (n : ℕ) :
-    run n = (S n, (n.centralBinom : ℤ), (T n 1 (-12), T (n+1) 1 (-12)),
-      (T (2*n) 8 (-3), T (2*n+1) 8 (-3))) := by
-  induction n with
-  | zero => simp [run, S]
-  | succ n ih =>
-    simp only [run] at ih ⊢
-    rw [ih]
-    dsimp only
-    rw [stepS, nextB_eq, nextT_eq, nextT_eq, nextT_eq, Nat.mul_succ]
-
-end SunOne
-open Arxiv.«2603.29973»
-namespace SunOne
-
-theorem energy (b c : ℤ) (hc : c < 0) (n : ℕ) :
-    (T (n+1) b c - b*T n b c)^2 + (-4*c)*(T n b c)^2 ≤
-      (-4*c)*(b^2+(-4*c))^n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    let x := T n b c
-    let y := T (n+1) b c
-    let z := T (n+2) b c
-    have e : ((n:ℤ)+2)*(z-b*y) = (n+1)*(b*y-(b^2+(-4*c))*x) := by
-      unfold x y z
-      linear_combination recT n b c
-    have f : (z-b*y)^2 ≤ (b*y-(b^2+(-4*c))*x)^2 := by
-      apply le_of_mul_le_mul_left _ (show 0 < ((n:ℤ)+2)^2 by positivity)
-      rw [← mul_pow, e, mul_pow]
-      gcongr <;> omega
-    rw [pow_succ (b^2+(-4*c)), ← mul_assoc]
-    apply le_trans _ (mul_le_mul_of_nonneg_right ih (by nlinarith [sq_nonneg b]))
-    change (z-b*y)^2 + (-4*c)*y^2 ≤ ((y-b*x)^2 + (-4*c)*x^2)*(b^2+(-4*c))
-    linear_combination f
-
-theorem boundT1 (n : ℕ) :
-    (T n 1 (-12))^2 ≤ 49^n := by
-  have h := energy 1 (-12) (by decide) n
-  norm_num at h
-  linarith [sq_nonneg (T (n+1) 1 (-12) - 1*T n 1 (-12))]
-
-theorem boundT2 (n : ℕ) :
-    (T n 8 (-3))^2 ≤ 76^n := by
-  have h := energy 8 (-3) (by decide) n
-  norm_num at h
-  linarith [sq_nonneg (T (n+1) 8 (-3) - 8*T n 8 (-3))]
-
-theorem boundProd (n : ℕ) :
-    |((n.centralBinom:ℤ) * T n 1 (-12) * T (2*n) 8 (-3))| ≤ 2128^n := by
-  have h1 : |T n 1 (-12)| ≤ (7:ℤ)^n := by
-    apply le_of_sq_le_sq _ (by positivity)
-    rw [sq_abs, ← pow_mul, mul_comm, pow_mul]
-    exact boundT1 n
-  have h2 : |T (2*n) 8 (-3)| ≤ (76:ℤ)^n := by
-    apply le_of_sq_le_sq _ (by positivity)
-    rw [sq_abs, ← pow_mul, mul_comm n 2]
-    exact boundT2 (2*n)
-  have h3 : |(n.centralBinom:ℤ)| ≤ (4:ℤ)^n := by
-    rw [abs_of_nonneg (by positivity)]
-    exact_mod_cast Nat.centralBinom_le_four_pow n
-  rw [abs_mul, abs_mul,
-      show (2128:ℤ) = 4*7*76 by rfl, mul_pow, mul_pow]
-  gcongr
-
-end SunOne
-open Arxiv.«2603.29973» Finset
-namespace SunOne
-
-theorem run_S (n : ℕ) : (run n).1 = S n := by rw [run_eq]
-theorem lower (n : ℕ) (hn : 5 ≤ n) : 20 * (n:ℤ) * 2128^(n-1) ≤ S n := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    rw [← run_S]
-    decide +kernel
-  | succ n hn ih =>
-    rw [stepS]
-    have h := (abs_le.mp (boundProd n)).1
-    have hu := mul_le_mul_of_nonneg_left h (show (0:ℤ) ≤ 24 * n + 5 by positivity)
-    have hv := mul_le_mul_of_nonneg_left ih (show (0:ℤ) ≤ 5776 by decide)
-    apply le_trans _ (add_le_add hv hu)
-    rw [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
-        show (2128:ℤ)^n = 2128^(n-1)*2128 by
-          rw [← pow_succ, Nat.sub_add_cancel (by omega)]]
-    have ha : (20 * ((n:ℤ)+1) + (24*n+5))*2128 ≤ 5776 * (20*n) := by omega
-    linear_combination (2128:ℤ)^(n-1)*ha
-
-theorem positive (n : ℕ) (hn : 0 < n) :
-    0 < ∑ k ∈ range n, (24 * k + 5) * 76 ^ (2 * (n - 1 - k)) *
-      ((Nat.centralBinom k : ℤ) * T k 1 (-12) * T (2 * k) 8 (-3)) := by
-  change 0 < S n
-  by_cases h : 5 ≤ n
-  · exact lt_of_lt_of_le (by positivity) (lower n h)
-  · rw [← run_S]
-    interval_cases n <;> decide +kernel
-
-end SunOne
-open Trin
-namespace SunOne
+namespace Trin
+section
 variable {R : Type*} [CommRing R]
 
-def A (x : R) := 1-2*x+49*x^2
-def B (v : R) := 1-16*v+76*v^2
-def e (x : R) := -x+49*x^2
-def g (v : R) := -8*v+76*v^2
-def cu (x v : R) := (4-(76*v)^2*x)*(A x-2*e x)-(76*v)^2*x*A x
-def cv (x v : R) := (g v-B v)*A x+2*e x*B v
-def op (x v U Ux V Vx Vv : R) :=
-  cu x v * U + 2*(4-(76*v)^2*x)*A x * Ux + cv x v * V + B v*A x*(Vv-2*Vx)
+def den16 (x v : R) := 1 + 4*(1+v^2)*x + (4+7*v^2+6*v^3+3*v^4)*x^2
+def num16 (x v : R) := 6 + 12*(v+v^2)*x + 8*(v+v^3+v^4)*x^2
+def lin16 (x v : R) := 8+4*v+(8+6*v^2+14*v^3)*x
 
-theorem pole (D E : Euler R) (x v p l m z f : R)
-    (dx : D x = x) (ex : E x = 0) (dp : D p = 0)
-    (dm : D m = 0) (dl : D (B v * l) = 0)
-    (hz : (1+p*x)*z = 1)
-    (h1 : -2*(76*v)^2*l - m*E p = (8*l-2*m)*p)
-    (h2 : x*(cu x v * B v*l + cv x v*m + B v*A x*(E m+8*l-2*m)) = f*(1+p*x)) :
-    op x v (B v*l*(x*z)) (D (B v*l*(x*z))) (m*(x*z)) (D (m*(x*z))) (E (m*(x*z))) = f := by
-  have t1 : D (x*z) = x*z^2 := by
-    rw [D.mul, D.inv hz, D.add, D.one, D.mul, dp, dx]
-    linear_combination -x*z*hz
-  have t2 : E (x*z) = -E p*x^2*z^2 := by
-    rw [E.mul, E.inv hz, E.add, E.one, E.mul, ex]
-    ring
-  unfold op
-  rw [D.mul, dl, D.mul m, dm, E.mul m, t1, t2]
-  linear_combination z*h2 + f*hz + B v*A x*x^2*z^2*h1 + B v*A x*x*z*(8*l-2*m)*hz
-end SunOne
-open Trin
-open PowerSeries Arxiv.«2603.29973»
-namespace SunOne
-noncomputable section
+variable [CharP R 16]
+
+theorem a16 (v w r : R) (hw : j v*w=1) (hr : v*r=1) :
+    f0 v*w^2 = 6*(1+v)+8*(1+v)^2*r^2 := by
+  have t : v^2*f0 v = j v^2*(6*(1+v)*v^2+8*(1+v)^2) := by unfold j f0; grind
+  apply (isUnit_iff_exists_inv.mpr ⟨r,hr⟩).pow 2 |>.mul_right_cancel
+  linear_combination w^2*t + (6*(1+v)*v^2+8*(1+v)^2)*(j v*w+1)*hw -
+    8*(1+v)^2*(v*r+1)*hr
+
+theorem b16 (x v w : R) (hw : j v*w=1) :
+    l2 v*(1+p3 v*w^2*x)+l3 v*w^4*(1+p2 v*x) = lin16 x v := by
+  have t : l2 v*(j v^4+p3 v*j v^2*x)+l3 v*(1+p2 v*x) =
+      lin16 x v*j v^4 := by
+    unfold j l2 p3 l3 p2 lin16
+    grind
+  linear_combination w^4*t +
+    ((lin16 x v-l2 v)*(j v*w+1)*((j v*w)^2+1) -
+      l2 v*p3 v*w^2*x*(j v*w+1))*hw
+
+theorem c16 (x v w : R) (hw : j v*w=1) :
+    2*((1+p2 v*x)*(1+p3 v*w^2*x)) = 2*den16 x v := by
+  have t : 2*((1+p2 v*x)*(j v^2+p3 v*x)) = 2*den16 x v*j v^2 := by
+    unfold j p2 p3 den16
+    grind
+  linear_combination w^2*t + 2*(den16 x v-(1+p2 v*x))*(j v*w+1)*hw
+
+theorem combine16 (x v w b c d : R)
+    (hw : j v*w=1) (hb : (1+p2 v*x)*b=1) (hc : (1+p3 v*w^2*x)*c=1)
+    (hd : den16 x v*d=1) :
+    6*(1+v) + B v*l2 v*(x*b) + B v*(l3 v*w^4)*(x*c) =
+    (1+v)*num16 x v*d := by
+  have h : l2 v*b+l3 v*w^4*c = lin16 x v*(b*c) := by
+    linear_combination b*c*b16 x v w hw - l2 v*b*hc - l3 v*w^4*c*hb
+  have ht : 2*den16 x v*(b*c) = 2 := by
+    linear_combination -(b*c)*c16 x v w hw + 2*(1+p3 v*w^2*x)*c*hb + 2*hc
+  have he : 2*(b*c) = 2*d := by linear_combination d*ht - 2*b*c*hd
+  have hl : lin16 x v*(b*c) = lin16 x v*d := by
+    unfold lin16
+    linear_combination (4+2*v+(4+3*v^2+7*v^3)*x)*he
+  have t : 6*(1+v)*den16 x v + B v*x*lin16 x v = (1+v)*num16 x v := by
+    unfold B lin16 num16 den16
+    grind
+  linear_combination B v*x*(h+hl) + d*t - 6*(1+v)*hd
+
+theorem gu16 (x v w a b c d r z l : R)
+    (hw : j v*w=1) (hb : (1+p2 v*x)*b=1) (hc : (1+p3 v*w^2*x)*c=1)
+    (hd : den16 x v*d=1) (hr : v*r=1) (hl : (1+v)*z=1+2*l) :
+    z*U x v w a b c = (1+v)*z*(num16 x v*d)+8*(r^2+r+(1+v)*x*a) := by
+  have hz : 8*((1+v)*z) = 8 := by grind
+  have hi : B v*l1 v = 8*(1+v)^2 := by unfold B l1; grind
+  unfold U
+  rw [hi, a16 v w r hw hr]
+  linear_combination z*combine16 x v w b c d hw hb hc hd +
+    (1+v)*(r^2+x*a)*hz + 8*r*hr
+end
+end Trin
+namespace Trin
+section
 variable {R : Type*} [CommRing R]
 
-def F (R : Type*) [CommRing R] : R⟦X⟧ := mk fun n => (T n 1 (-12) : R)
-def G (R : Type*) [CommRing R] : R⟦X⟧ := mk fun n => (T n 8 (-3) : R)
+def rest16 (x v z l d : R) := v^2*z^3*d + l*(v*x*d+v^2*(1+v)*x^2*d^2)
 
-theorem cf_F (n : ℕ) : coeff n (F R) = (T n 1 (-12):R) := coeff_mk _ _
-theorem cf_G (n : ℕ) : coeff n (G R) = (T n 8 (-3):R) := coeff_mk _ _
+theorem dH16 (E : Euler R) (v z : R)
+    (ev : E v = v) (hg : E (B v*z) = g v*z) (hs : B v*z*z=1) :
+    E ((1+v)*z) = (8*v-92*v^2)*z^3 := by
+  have hB : E (B v) = 2*g v := by
+    simp only [B, g, Euler.add, Euler.sub, Euler.mul, Euler.one, Euler.num, Euler.pow, ev]
+    norm_num
+    ring
+  rw [E.mul, hB] at hg
+  have hz : E z = -g v*z^3 := by
+    linear_combination z^2*hg - E z*hs
+  rw [E.mul, E.add, E.one, ev, hz]
+  unfold B at hs
+  unfold g
+  linear_combination -v*z*hs
 
+variable [CharP R 16]
 
-theorem rd_F : A X * rd R (F R) = -e X * F R := by
-  have t := solveTR (F R) 1 49 (by simp [cf_F]) (by
-    intro n
-    have h := congrArg (Int.cast (R:=R)) (recT n 1 (-12))
-    push_cast at h
-    simp only [cf_F]
-    linear_combination h)
-  simp only [map_mul, map_one, map_ofNat] at t
-  unfold A e
-  linear_combination t
-
-theorem rd_G : rd R (B X * G R) = g X * G R := by
-  have t := solveTR (G R) 8 76 (by simp [cf_G]) (by
-    intro n
-    have h := congrArg (Int.cast (R:=R)) (recT n 8 (-3))
-    push_cast at h
-    simp only [cf_G]
-    linear_combination h)
-  simp only [map_mul, map_ofNat] at t
-  simp only [B, g, Euler.mul, Euler.add, Euler.sub, Euler.pow, Euler.num, Euler.one, rd_X]
+theorem dQuot16 (E : Euler R) (x v d : R) (ex : E x = 0) (ev : E v = v)
+    (hd : den16 x v*d=1) :
+    2*E (num16 x v*d) = 8*(v*x*d+v^2*(1+v)*x^2*d^2) := by
+  rw [E.mul, E.inv hd]
+  simp only [den16, num16, Euler.add, Euler.mul, Euler.one, Euler.num, Euler.pow, ev, ex]
   norm_num
-  linear_combination t
+  grind
+
+theorem dMain16 (E : Euler R) (x v z l d : R) (ex : E x = 0) (ev : E v = v)
+    (hd : den16 x v*d=1) (hl : (1+v)*z=1+2*l)
+    (hg : E (B v*z) = g v*z) (hs : B v*z*z=1) :
+    E ((1+v)*z*(num16 x v*d)) = E (num16 x v*d)+8*rest16 x v z l d := by
+  have h : (8*v-92*v^2)*z^3*(num16 x v*d) = 8*(v^2*z^3*d) := by
+    unfold num16
+    grind
+  rw [E.mul, dH16 E v z ev hg hs, h, hl]
+  unfold rest16
+  linear_combination l*dQuot16 E x v d ex ev hd
 end
-end SunOne
-namespace SunOne
-noncomputable section
-open PowerSeries Arxiv.«2603.29973»
-variable {R : Type*} [CommRing R]
-def gp (R : Type*) [CommRing R] : P R := C (hp R (G R))
-theorem diag_src (n : ℕ) :
-    diag n (vp R * (F (LaurentSeries R)*gp R)) =
-    (T n 1 (-12):R)*(T (2*n) 8 (-3):R) := by
-  rw [vp, gp, diag_val, coeff_C_mul, coeff_mul_C, cf_F, vx_single,
-      HahnSeries.coeff_single_mul, add_sub_cancel_right, one_mul,
-      show 2*(n:ℤ) = ↑(2*n:ℕ) by push_cast; rfl]
-  rw [hi_mul, hp_cf, cf_G]
+end Trin
 
-theorem diag_src_full (n : ℕ) :
-    diag n (vp R * ((5*F (LaurentSeries R)+24*rd _ (F _))*gp R)) =
-    (24*n+5)*((T n 1 (-12):R)*(T (2*n) 8 (-3):R)) := by
-  let Y := F (LaurentSeries R)
-  have hd : rd _ (vp R * (Y*gp R)) = vp R*(rd _ Y * gp R) := by
-    simp only [Euler.mul, vp, gp, rd_C, zero_mul, mul_zero, zero_add, add_zero]
-  change diag n (vp R * ((5*Y+24*rd _ Y)*gp R)) = _
-  rw [show vp R * ((5*Y+24*rd _ Y)*gp R) =
-      5*(vp R * (Y*gp R)) + 24*rd _ (vp R*(Y*gp R)) by rw [hd]; ring,
-      map_add, diag_num, diag_num, diag_D]
-  unfold Y
-  rw [diag_src]
-  ring
-end
-end SunOne
-namespace SunOne
-noncomputable section
-open PowerSeries Arxiv.«2603.29973»
-variable {R : Type*} [CommRing R]
-
-def equation (Y Z : P R) : Prop :=
-    (4-(76*vp R)^2*X)*(Y+2*rd _ Y) - (76*vp R)^2*X*Y +
-      (liftEu (ld R) Z-2*rd _ Z-Z) =
-      8*vp R*((5*F _+24*rd _ (F _))*gp R)
-
-theorem diag_rec (Y Z : P R) (h : equation Y Z) (n : ℕ) :
-    4*(2*n+1)*diag n Y -
-      5776*diag n (vp R*(vp R*(X*(2*Y+2*rd _ Y)))) =
-      8*((24*n+5)*((T n 1 (-12):R)*(T (2*n) 8 (-3):R))) := by
-  have e1 : 4*(Y+2*rd _ Y)-5776*(vp R*(vp R*(X*(2*Y+2*rd _ Y))))+
-      (liftEu (ld R) Z-2*rd _ Z-Z) =
-      8*(vp R*((5*F _+24*rd _ (F _))*gp R)) := by
-    unfold equation at h
-    linear_combination h
-  have e2 := congrArg (diag n) e1
-  rw [map_add, map_sub, diag_num, map_add, diag_num, diag_D, diag_num, map_sub, map_sub,
-      diag_E, diag_num, diag_D, diag_num, diag_src_full] at e2
-  linear_combination e2
-
-theorem transfer (Y Z : P R) (h : equation Y Z) (n : ℕ) :
-    (2*((n:R)+1)*((n+1).centralBinom : R))*diag n Y = 8*(S (n+1):R) := by
-  have t (k : ℕ) : ((k:R)+1)*↑(k+1).centralBinom = 2*(2*k+1)*↑k.centralBinom := by
-    simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using
-      congrArg (Nat.cast (R:=R)) (Nat.succ_mul_centralBinom_succ k)
-  induction n with
-  | zero =>
-    have q := diag_rec Y Z h 0
-    rw [stepS]
-    push_cast
-    rw [show (Nat.centralBinom 1 : R) = 2 by rw [show Nat.centralBinom 1 = 2 by rfl, Nat.cast_ofNat]]
-    rw [diag_z] at q
-    have h0 : S 0 = 0 := by simp [S]
-    rw [h0]
-    simp only [Nat.centralBinom_zero, Nat.cast_one, Nat.cast_zero, Int.cast_zero, Nat.mul_zero] at *
-    linear_combination q
-  | succ n ih =>
-    have q := diag_rec Y Z h (n+1)
-    rw [stepS]
-    push_cast
-    rw [mul_assoc (2:R), show (n:R)+1 = ↑(n+1:ℕ) by push_cast; rfl, t]
-    rw [diag_shift, map_add, diag_num, diag_num, diag_D] at q
-    push_cast at ih q ⊢
-    linear_combination ((n+1).centralBinom:R)*q + 5776*ih
-end
-end SunOne
-namespace SunOne
-variable {R : Type*} [CommRing R]
-
-theorem differential (D E : Euler R) (x v F G U V : R)
-    (df : A x * D F = -e x * F) (ef : E F = 0) (dg : D G = 0)
-    (eg : E (B v*G) = g v * G) (db : D (B v) = 0) (unit : IsUnit (A x))
-    (h : op x v U (D U) V (D V) (E V) = 8*v*(5*A x-24*e x)) :
-    (4-(76*v)^2*x)*(F*G*U+2*D (F*G*U)) - (76*v)^2*x*(F*G*U) +
-      (E (F*(B v*G)*V)-2*D (F*(B v*G)*V)-F*(B v*G)*V) =
-      8*v*((5*F+24*D F)*G) := by
-  apply unit.mul_right_cancel
-  rw [D.mul, D.mul F, dg, E.mul, E.mul F, ef, eg, D.mul _ V, D.mul F, D.mul (B v), db, dg]
-  unfold op cu cv at h
-  linear_combination F*G*h + (2*(4-(76*v)^2*x)*G*U-2*B v*G*V-8*v*24*G)*df
-
-end SunOne
-namespace SunOne
+namespace Trin
 noncomputable section
 open PowerSeries
 variable {R : Type*} [CommRing R]
 
-theorem deriv_gp : liftEu (ld R) (B (vp R)*gp R) = g (vp R)*gp R := by
-  have h := congrArg (fun z => (C (hp R z) : P R)) (rd_G (R:=R))
-  rw [← vd, ← lift_C] at h
-  simp only [B, g, map_mul, map_sub, map_add, map_ofNat, map_pow, map_neg, map_one] at h
+theorem small_E16 {Y : P R} (hy : Y ∈ small R) :
+    liftEu (ld R) Y ∈ small R := by
+  intro n i hi
+  rw [lift_cf, ld_cf, small_spec hy n i hi, mul_zero]
+
+theorem small_polys16 (s : Subring R) (x y z : R) (hx : x ∈ s) (hy : y ∈ s) (hz : z ∈ s) :
+    (4*(x+z)+(4*x^2+7*y^2+6*y*z+3*z^2)) ∈ s ∧
+    6 + 12*(y+z) + 8*(x*y+y*z+z^2) ∈ s := by
+  constructor <;> repeat' first | apply s.add_mem | exact hx | exact hy | exact hz | apply ofNat_mem | apply s.mul_mem | apply s.pow_mem
+
+theorem get_d16 : ∃ d : P R, den16 X (vp R)*d=1 ∧ num16 X (vp R)*d ∈ small R := by
+  let v := vp R
+  have hu : IsUnit (den16 X v) := isUnit_iff_constantCoeff.mpr (by simp [den16])
+  obtain ⟨d,hd⟩ := hu.exists_right_inv
+  refine ⟨d,hd,?_⟩
+  have hh := small_polys16 (small R) X (v*X) (v^2*X) small_X small_vX small_vvX
+  have hn : num16 X v ∈ small R := by
+    convert hh.2 using 1
+    unfold num16
+    ring
+  apply (small R).mul_mem hn
+  have ht : den16 X v - 1 ∈ small R := by
+    convert hh.1 using 1
+    unfold den16
+    ring
+  apply small_div ((small R).neg_mem ht) (by simp [den16])
+  rw [show 1 - -(den16 X v-1) = den16 X v by ring, hd]
+  exact (small R).one_mem
+
+theorem small_extra16 (a : P R) (ha : (1+p1 (vp R)*X)*a=1) :
+    ∃ r : P R, vp R*r=1 ∧ 8*(r^2+r+(1+vp R)*X*a) ∈ small R := by
+  let r : P R := C (HahnSeries.single (-1:ℤ) 1)
+  have hr : vp R*r=1 := by
+    rw [vp, vx_single, show r = _ from rfl, ← map_mul]
+    simp
+  have hs : r ∈ small R := by
+    intro n i hi
+    unfold r
+    rw [coeff_C]
+    split
+    · rw [HahnSeries.coeff_single, if_neg (by omega)]
+    · simp
+  have ht : p1 (vp R)*X ∈ small R := by
+    rw [p1, add_mul, one_mul, mul_assoc]
+    exact (small R).add_mem ((small R).mul_mem (ofNat_mem _ _) small_vX) small_X
+  have hA : a ∈ small R := by
+    apply small_div ((small R).neg_mem ht) (by simp)
+    rw [sub_neg_eq_add, ha]
+    exact (small R).one_mem
+  have hx : (1+vp R)*X ∈ small R := by
+    rw [add_mul, one_mul]
+    exact (small R).add_mem small_X small_vX
+  refine ⟨r,hr,?_⟩
+  exact (small R).mul_mem (ofNat_mem _ _)
+    ((small R).add_mem ((small R).add_mem ((small R).pow_mem hs _) hs)
+      ((small R).mul_mem hx hA))
+
+theorem gp_sq16 : B (vp R)*gp R*gp R = 1 := by
+  have h := congrArg (fun z => (C (hp R z) : P R)) (sqG (R:=R))
+  simp only [B, map_mul, map_sub, map_add, map_ofNat, map_pow, map_one] at h
   exact h
 
-theorem fixed_F : liftEu (ld R) (F (LaurentSeries R)) = 0 := by
-  ext n : 1
-  rw [lift_cf, cf_F, 
-    show (ld R).toAddMonoidHom (Arxiv.«2603.29973».T n 1 (-12) : LaurentSeries R) = 0 by
-      rw [← zsmul_one, map_zsmul, show (ld R).toAddMonoidHom 1 = 0 from (ld R).one, smul_zero], map_zero]
-
-
+theorem diag16 [CharP (P R) 16] (w a b c l : P R)
+    (hw : j (vp R)*w = 1) (ha : (1+p1 (vp R)*X)*a=1)
+    (hb : (1+p2 (vp R)*X)*b=1) (hc : (1+p3 (vp R)*w^2*X)*c=1)
+    (hl : (1+vp R)*gp R=1+2*l) (n : ℕ) :
+    ∃ d : P R, den16 X (vp R)*d=1 ∧
+      (2*(n:R)+1)*diag n (ans w a b c) =
+        8*diag n (F _ * rest16 X (vp R) (gp R) l d) := by
+  obtain ⟨d,hd,hs⟩ := get_d16 (R:=R)
+  obtain ⟨r,hr,ht⟩ := small_extra16 a ha
+  have ev : liftEu (ld R) (vp R) = vp R := by unfold vp; rw [lift_C, vd_X]
+  have h := dMain16 (liftEu (ld R)) X (vp R) (gp R) l d (lift_X _) ev hd hl deriv_gp gp_sq16
+  refine ⟨d,hd,?_⟩
+  rw [← diag_E, ans, mul_assoc, Euler.mul, fixed_F, zero_mul, zero_add,
+    gu16 X (vp R) w a b c d r (gp R) l hw hb hc hd hr hl, Euler.add, h,
+    mul_add, mul_add, map_add, map_add,
+    small_diag ((small R).mul_mem small_F (small_E16 hs)),
+    small_diag ((small R).mul_mem small_F (small_E16 ht)), zero_add, add_zero,
+    mul_left_comm _ (8:P R), diag_num]
 end
-end SunOne
-open Trin PowerSeries Arxiv.«2603.29973»
-namespace SunOne
-set_option maxHeartbeats 1000000
+end Trin
+namespace Trin
+noncomputable section
+open PowerSeries
+variable {R : Type*} [CommRing R]
+abbrev BitR := ZMod 2
+abbrev R16 := ZMod 16
 
-theorem G_sq : B X * G ℤ * G ℤ = 1 := by
-  have hb : rd ℤ (B X) = 2*g X := by
-    simp only [B, g, Euler.add, Euler.sub, Euler.mul, Euler.one, Euler.num, Euler.pow, rd_X]
+theorem psChar (R : Type*) [CommRing R] (p : ℕ) [CharP R p] : CharP R⟦X⟧ p := by
+  constructor
+  intro n
+  rw [← CharP.cast_eq_zero_iff R p n]
+  exact ⟨fun h => by simpa using congrArg (constantCoeff (R:=R)) h,
+    fun h => by simpa using congrArg (C : R →+* R⟦X⟧) h⟩
+
+theorem laChar (R : Type*) [CommRing R] (p : ℕ) [CharP R p] : CharP (LaurentSeries R) p := by
+  constructor
+  intro n
+  rw [← CharP.cast_eq_zero_iff R p n, ← map_natCast (HahnSeries.C : R →+* LaurentSeries R) n]
+  constructor
+  · intro h
+    have t := congrArg (fun x : LaurentSeries R => x.coeff 0) h
+    simpa only [HahnSeries.C_apply,HahnSeries.coeff_single,if_true, HahnSeries.coeff_zero] using t
+  · intro h
+    rw [h, map_zero]
+
+theorem pChar (R : Type*) [CommRing R] (p : ℕ) [CharP R p] : CharP (P R) p := by
+  letI := laChar R p
+  exact psChar _ p
+
+theorem squareF_int : A X * F ℤ * F ℤ = 1 := by
+  have ha : rd ℤ (A X) = 2*e X := by
+    simp only [A, e, Euler.add, Euler.mul, Euler.one, Euler.num, Euler.pow, rd_X]
     norm_num
     ring
-  have h := rd_G (R:=ℤ)
-  rw [Euler.mul, hb] at h
-  have t : rd ℤ (B X * G ℤ * G ℤ) = 0 := by
-    rw [Euler.mul, rd_G]
-    linear_combination G ℤ*h
+  have t : rd ℤ (A X * F ℤ * F ℤ) = 0 := by
+    rw [Euler.mul, Euler.mul, ha]
+    linear_combination 2*F ℤ * rd_F (R:=ℤ)
   ext n
   cases n with
-  | zero => simp [B, G]
+  | zero => simp [A, F]
   | succ n =>
     have z := congrArg (coeff (n+1)) t
     rw [rd_cf, map_zero] at z
     rw [coeff_one, if_neg (by omega)]
     exact (mul_eq_zero.mp z).resolve_left (by omega)
 
-theorem evenT (n : ℕ) (hn : 0 < n) : (2 : ℤ) ∣ T n 8 (-3) := by
-  let f := PowerSeries.map (Int.castRingHom (ZMod 2))
-  have b : f (B X) = 1 := by
-    have h16 : (16 : (ZMod 2)⟦X⟧) = 0 := by
-      simpa only [map_ofNat, map_zero] using congrArg (C : ZMod 2 →+* (ZMod 2)⟦X⟧)
-        (show (16:ZMod 2) = 0 by decide)
-    have h76 : (76 : (ZMod 2)⟦X⟧) = 0 := by
-      simpa only [map_ofNat, map_zero] using congrArg (C : ZMod 2 →+* (ZMod 2)⟦X⟧)
-        (show (76:ZMod 2) = 0 by decide)
-    simp only [B, map_add, map_sub, map_mul, map_ofNat, map_one, h16, h76]
-    ring
-  have h : f (G ℤ)^2 = 1^2 := by
-    have he := congrArg f G_sq
-    rw [map_mul, map_mul, b, one_mul, map_one] at he
-    rw [sq, he, one_pow]
-  have hh : coeff n (f (G ℤ)) = 0 := by
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h' | h' <;>
-      simp [h', coeff_one, hn.ne']
-  rw [show f = PowerSeries.map (Int.castRingHom (ZMod 2)) from rfl,
-    coeff_map, cf_G, Int.coe_castRingHom] at hh
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp hh
+theorem F_bit : F (LaurentSeries BitR) = 1 := by
+  letI := laChar BitR 2
+  letI := psChar (LaurentSeries BitR) 2
+  have h := congrArg (PowerSeries.map (Int.castRingHom (LaurentSeries BitR))) squareF_int
+  have h1 : F (LaurentSeries BitR) ^ 2 = 1^2 := by
+    simp only [A, map_mul, map_add, map_ofNat, map_pow, map_one, map_X, mapF] at h
+    grind
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h1 with he | he
+  · exact he
+  · simpa only [CharTwo.neg_eq] using he
 
-def divisor (n : ℕ) : ℤ := (n : ℤ) * n.centralBinom
+theorem G_bit : (1+X)*G BitR=1 := by
+  letI := psChar BitR 2
+  have h : ((1+X)*G BitR)^2=1^2 := by
+    have ht := sqG (R:=BitR)
+    unfold B at ht
+    grind
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with he | he
+  · exact he
+  · simpa only [CharTwo.neg_eq] using he
 
-theorem remove_two (doubled : ∀ n, 0 < n → divisor n ∣ 2*S n)
-    (n : ℕ) (hn : 1 < n) : divisor n ∣ S n := by
-  obtain _ | n := n
-  · omega
-  have h := doubled (n+1) (by omega)
-  have hp := doubled n (by omega)
-  obtain ⟨s, hs⟩ := hp
-  obtain ⟨t, ht⟩ := evenT (2*n) (by omega)
-  have hc : divisor (n+1) = 2*(2*n+1)*↑n.centralBinom := by
-    unfold divisor
-    exact_mod_cast Nat.succ_mul_centralBinom_succ n
-  have hz : divisor (n+1) ∣ (2*n+1)*S (n+1) := by
-    refine ⟨1444*n*s+(24*n+5)*T n 1 (-12)*t, ?_⟩
-    rw [hc, stepS, ht]
-    unfold divisor at hs
-    linear_combination (1444*(2*(n:ℤ)+1))*2*hs
-  have hd := dvd_sub (dvd_mul_of_dvd_right h ((n:ℤ)+1)) hz
-  convert hd using 1
-  ring
-
-end SunOne
-open Trin
-namespace SunOne
-variable {R : Type*} [CommRing R]
-set_option maxHeartbeats 10000000
-
-def den (x v : R) :=
-    (1-152*v+8664*v^2-219488*v^3+2085136*v^4) +
-    (175-15200*v+444752*v^2-7243104*v^3+139704112*v^4-1584703360*v^5+6021872768*v^6)*x +
-    (9751-275576*v+8684216*v^2-79674144*v^3-736053008*v^4+18382558976*v^5-84306218752*v^6)*x^2 +
-    (136857-2189712*v-19811680*v^2+656049632*v^3-2007985968*v^4-47224160128*v^5+367334238848*v^6)*x^3
-
-def nu (x v : R) :=
-    (1-155*v+9690*v^2-293132*v^3+3895912*v^4-12510816*v^5) +
-    (245-17533*v+167618*v^2+1444*v^3-7517464*v^4-233535232*v^5+2218584704*v^6)*x +
-    (8085-119805*v-415226*v^2+29848924*v^3-103543464*v^4-1280273504*v^5+1584703360*v^6)*x^2 +
-    (-7203+741909*v-14261058*v^2+49458444*v^3+863081688*v^4-3678179904*v^5)*x^3
-
-def nv (x v : R) :=
-    (8-1368*v+86640*v^2-2414368*v^3+25021632*v^4) +
-    (1960-115976*v+2119792*v^2-17339552*v^3-41702720*v^4-3169406720*v^5)*x +
-    (64680-886312*v-2397040*v^2-182833504*v^3-158470336*v^4+54513795584*v^5-337224875008*v^6)*x^2 +
-    (-57624-7663992*v-45000816*v^2+2183247136*v^3-10634193600*v^4-173049606912*v^5-240874910720*v^6)*x^3
-
-theorem cross (D E : Euler R) (x v : R)
-    (dx : D x = x) (ex : E x = 0) (dv : D v = 0) (ev : E v = v) :
-    (op x v (2*nu x v) (D (2*nu x v)) (nv x v) (D (nv x v)) (E (nv x v))
-      - 8*v*(5*A x-24*e x)*den x v) * den x v =
-    A x * (2*(4-(76*v)^2*x)*(2*nu x v)*D (den x v) +
-      B v*nv x v*(E (den x v)-2*D (den x v))) := by
-  simp only [den, nu, nv, Euler.mul, Euler.add, Euler.sub, Euler.pow, Euler.num,
-    Euler.one, Euler.neg, dx, ex, dv, ev]
-  norm_num
-  unfold op cu cv A e B g
-  ring
-
-end SunOne
-open Trin PowerSeries
-namespace SunOne
-variable {R : Type*} [CommRing R]
-
-theorem quotient (D E : Euler R) (x v w : R)
-    (dx : D x = x) (ex : E x = 0) (dv : D v = 0) (ev : E v = v)
-    (hw : den x v * w = 1) :
-    op x v (2*nu x v*w) (D (2*nu x v*w)) (nv x v*w) (D (nv x v*w)) (E (nv x v*w)) =
-      8*v*(5*A x-24*e x) := by
-  have h := cross D E x v dx ex dv ev
-  rw [D.mul _ w, D.mul _ w, E.mul _ w, D.inv hw, E.inv hw]
-  unfold op at *
-  linear_combination w^2*h +
-    ((8*v*(5*A x-24*e x))*(den x v*w+1)-
-      (cu x v * (2*nu x v) + 2*(4-(76*v)^2*x)*A x * D (2*nu x v) +
-        cv x v * nv x v + B v*A x*(E (nv x v)-2*D (nv x v)))*w)*hw
-
-theorem invert_den : IsUnit (den X (vp R)) := by
-  have hu : IsUnit (1-38*X : R⟦X⟧) := isUnit_iff_constantCoeff.mpr (by simp)
-  have ht := (hu.map (hp R)).pow 4
-  rw [map_sub, map_one, map_mul, map_ofNat] at ht
-  apply isUnit_iff_constantCoeff.mpr
-  rw [show constantCoeff (den X (vp R)) = (1-38*hp R X)^4 by
-    simp only [den, vp, vX, map_add, map_mul, map_pow, map_sub, map_neg, map_one,
-      map_ofNat, constantCoeff_X, constantCoeff_C]
-    ring]
-  exact ht
-
-theorem construction (w : P R) (hw : den X (vp R) * w = 1) :
-    equation (F _ * gp R * (2*nu X (vp R)*w))
-      (F _ * (B (vp R)*gp R) * (nv X (vp R)*w)) := by
-  have dv : rd _ (vp R) = 0 := rd_C _
-  have ev : liftEu (ld R) (vp R) = vp R := by unfold vp; rw [lift_C, vd_X]
-  have he := quotient (rd _) (liftEu (ld R)) X (vp R) w rd_X (lift_X _) dv ev hw
-  apply differential (rd _) (liftEu (ld R)) X (vp R) _ _ _ _ rd_F fixed_F (rd_C _) deriv_gp _ _ he
-  · simp only [B, Euler.add, Euler.sub, Euler.mul, Euler.num, Euler.one, Euler.pow, dv]
-    ring
-  · exact isUnit_iff_constantCoeff.mpr (by simp [A])
-
-theorem doubled (n : ℕ) (hn : 0 < n) : divisor n ∣ 2*S n := by
-  obtain _ | n := n
-  · omega
-  obtain ⟨w, hw⟩ := (invert_den (R:=ℤ)).exists_right_inv
-  have h := transfer _ _ (construction w hw) n
-  let W := F _ * gp ℤ * (nu X (vp ℤ)*w)
-  have hW : F _ * gp ℤ * (2*nu X (vp ℤ)*w) = 2*W := by unfold W; ring
-  rw [hW, diag_num] at h
-  push_cast at h
-  refine ⟨diag n W, ?_⟩
-  unfold divisor
-  push_cast
-  apply mul_left_cancel₀ (show (4 : ℤ) ≠ 0 by decide)
-  linear_combination -h
-
-end SunOne
-
-open Arxiv.«2603.29973»
-namespace SunOne
-
-theorem integrality_one_proved (n : ℕ) (hn : 1 < n) : ∃ z : ℤ, 0 < z ∧
-    ∑ k ∈ Finset.range n, (24 * k + 5 : ℤ) * 76 ^ (2 * (n - 1 - k)) *
-      ((Nat.centralBinom k : ℤ) * T k 1 (-12) * T (2 * k) 8 (-3)) =
-    (n * Nat.centralBinom n : ℤ) * z := by
-  obtain ⟨z, hz⟩ := remove_two doubled n hn
-  refine ⟨z, ?_, hz⟩
-  have hs : 0 < S n := positive n (by omega)
-  rw [hz] at hs
-  exact pos_of_mul_pos_right hs (by unfold divisor; positivity)
-
-end SunOne
-namespace SunOne
-open Arxiv.«2603.29973»
-
-open Polynomial in
-theorem first_odd (n : ℕ) : Odd (T n 1 (-12)) := by
-  let f := Int.castRingHom (ZMod 2)
-  have hf : f (-12) = 0 := by decide
-  have h : f (T n 1 (-12)) = 1 := by
-    unfold T
-    rw [← Polynomial.coeff_map]
-    simp only [Polynomial.map_pow, Polynomial.map_add, Polynomial.map_X,
-      Polynomial.map_mul, Polynomial.map_C, hf, map_one, map_zero, one_mul, add_zero]
-    rw [show (Polynomial.X : (ZMod 2)[X]) ^ 2 + Polynomial.X =
-        Polynomial.X * (Polynomial.X+1) by ring, mul_pow]
-    conv_lhs => rhs; rw [← zero_add n]
-    rw [Polynomial.coeff_X_pow_mul]
-    change Polynomial.constantCoeff (((Polynomial.X : (ZMod 2)[X])+1)^n) = 1
-    rw [map_pow, map_add]
-    simp
-  have h' : ((T n 1 (-12) - 1 : ℤ) : ZMod 2) = 0 := by
-    rw [Int.cast_sub, Int.cast_one, sub_eq_zero]
-    exact h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_ofNat] at h'
-  rw [Int.odd_iff]
-  omega
-
-end SunOne
-namespace SunOne
-open Arxiv.«2603.29973»
-
-theorem parity_step (n : ℕ) (hn : 0 < n) (z t : ℤ)
-    (hz : S (n+1) = divisor (n+1)*z) (ht : T (2*n) 8 (-3) = 2*t) :
-    Odd z ↔ Odd t := by
-  obtain ⟨s, hs⟩ := doubled n hn
-  have hc : divisor (n+1) = 2*(2*n+1)*↑n.centralBinom := by
-    unfold divisor
-    exact_mod_cast Nat.succ_mul_centralBinom_succ n
-  have eq : (2*(n:ℤ)+1)*z = 1444*n*s + (24*n+5)*T n 1 (-12)*t := by
-    rw [stepS, ht, hc] at hz
-    unfold divisor at hs
-    have hp := Nat.centralBinom_pos n
-    apply mul_left_cancel₀ (show 2*(n.centralBinom:ℤ) ≠ 0 by positivity)
-    linear_combination 2888*hs - hz
-  obtain ⟨u, hu⟩ := first_odd n
-  rw [hu] at eq
-  have h : z = t + 2*(722*(n:ℤ)*s + (24*n*u+12*n+5*u+2)*t - n*z) := by
-    linear_combination eq
-  rw [Int.odd_iff, Int.odd_iff]
-  omega
-
-end SunOne
-open PowerSeries Arxiv.«2603.29973»
-namespace SunOne
-noncomputable section
-
-theorem half_G : ∃ L : ℤ⟦X⟧, G ℤ = 1 + 2*L := by
-  have h (n : ℕ) : 2 ∣ coeff n (G ℤ - 1) := by
-    rw [map_sub, cf_G, Int.cast_id, coeff_one]
-    by_cases hn : n = 0
-    · simp [hn]
-    · rw [if_neg hn, sub_zero]
-      exact evenT n (Nat.pos_of_ne_zero hn)
+theorem half_H : ∃ L : ℤ⟦X⟧, (1+X)*G ℤ=1+2*L := by
+  let f := (1+X)*G ℤ-1
+  have hm : PowerSeries.map (Int.castRingHom BitR) f = 0 := by
+    simp only [f, map_sub, map_mul, map_add, map_one, map_X, mapG, G_bit, sub_self]
+  have h (n : ℕ) : 2 ∣ coeff n f := by
+    have h1 := congrArg (coeff n) hm
+    rw [coeff_map, map_zero, Int.coe_castRingHom] at h1
+    simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp h1
   choose l hl using h
   refine ⟨mk l, ?_⟩
-  suffices G ℤ - 1 = 2*mk l by linear_combination this
+  suffices f = 2*mk l by unfold f at this; linear_combination this
   ext n
   rw [coeff_ofNat_mul, coeff_mk, hl]
 
-abbrev F₂ := ZMod 2
+def reduceL (R : Type*) [CommRing R] (L : ℤ⟦X⟧) := PowerSeries.map (Int.castRingHom R) L
 
-def modTwo := PowerSeries.map (Int.castRingHom F₂)
+theorem reduceL_eq (L : ℤ⟦X⟧) (hl : (1+X)*G ℤ=1+2*L) :
+    (1+X)*G R = 1+2*reduceL R L := by
+  have h := congrArg (PowerSeries.map (Int.castRingHom R)) hl
+  simpa only [reduceL, map_add, map_mul, map_X, mapG, map_one, map_ofNat] using h
 
-theorem half_equation (L : ℤ⟦X⟧) (hl : G ℤ = 1 + 2*L) :
-    modTwo L = (modTwo L)^2 + X^2 := by
-  have h : B X * (L + L^2) = 4*X - 19*X^2 := by
-    have ht := G_sq
-    rw [hl] at ht
-    apply mul_left_cancel₀ (show (4:ℤ⟦X⟧) ≠ 0 by
-      intro he
-      have := congrArg (constantCoeff (R:=ℤ)) he
-      rw [map_ofNat, map_zero] at this
-      omega)
+theorem L_square (L : ℤ⟦X⟧) (hl : (1+X)*G ℤ=1+2*L) :
+    reduceL BitR L = reduceL BitR L ^ 2 + (X * G BitR)^2 := by
+  have ht : B X*(L+L^2) = 4*X-21*X^2 := by
+    have h : B X*((1+X)*G ℤ)^2 = (1+X)^2 := by
+      linear_combination (1+X)^2*sqG (R:=ℤ)
+    rw [hl] at h
+    apply mul_left_cancel₀ (show (4:ℤ⟦X⟧) ≠ 0 by intro e; have := congrArg (constantCoeff (R:=ℤ)) e; rw [map_ofNat, map_zero] at this; omega)
     unfold B at *
-    linear_combination ht
-  have he := congrArg modTwo h
-  unfold B modTwo at *
-  simp only [map_one, map_add, map_sub, map_mul, map_pow, map_ofNat, map_X] at he
-  letI : CharP F₂⟦X⟧ 2 := by
-    constructor
-    intro n
-    rw [← CharP.cast_eq_zero_iff F₂ 2 n]
-    exact ⟨fun h => by simpa using congrArg (constantCoeff (R:=F₂)) h,
-      fun h => by simpa using congrArg (C : F₂ →+* F₂⟦X⟧) h⟩
+    linear_combination h
+  have h := congrArg (PowerSeries.map (Int.castRingHom BitR)) ht
+  simp only [map_add, map_mul, map_sub, map_X, map_ofNat, map_pow, B, map_one] at h
+  letI := psChar BitR 2
+  have h1 : (1+X)^2 * (reduceL BitR L + reduceL BitR L^2) = X^2 := by
+    unfold reduceL
+    grind
+  have h2 : reduceL BitR L + reduceL BitR L^2 = (X*G BitR)^2 := by
+    linear_combination G BitR^2*h1 -
+      ((1+X)*G BitR+1)*(reduceL BitR L + reduceL BitR L^2)*G_bit
   grind
+end
+end Trin
+namespace Trin
+noncomputable section
+open PowerSeries
 
-theorem sq_even (f : F₂⟦X⟧) (m : ℕ) : coeff (2*m) (f^2) = coeff m f := by
+theorem square_even (f : BitR⟦X⟧) (m : ℕ) : coeff (2*m) (f^2) = coeff m f := by
   rw [← map_frobenius_expand 2 (by decide), coeff_map, coeff_expand_mul]
-  exact (show ∀ a : F₂, frobenius F₂ 2 a = a by decide) _
+  exact (show ∀ a : BitR, frobenius BitR 2 a = a by decide) _
 
-theorem sq_odd (f : F₂⟦X⟧) (m : ℕ) : coeff (2*m+1) (f^2) = 0 := by
+theorem square_odd (f : BitR⟦X⟧) (m : ℕ) : coeff (2*m+1) (f^2) = 0 := by
   rw [← map_frobenius_expand 2 (by decide), coeff_map, coeff_expand_of_not_dvd _ _ _ (by omega), map_zero]
 
+theorem high_zero (n k : ℕ) (h : n < k) : coeff k ((1+X : BitR⟦X⟧)^n) = 0 := by
+  induction n generalizing k with
+  | zero => rw [pow_zero, coeff_one, if_neg (by omega)]
+  | succ n ih =>
+    obtain _ | k := k
+    · omega
+    rw [pow_succ, mul_add, mul_one, map_add, coeff_succ_mul_X, ih _ (by omega),
+      ih _ (by omega), add_zero]
+
+theorem G_high (m : ℕ) : coeff m (G BitR*(1+X)^m) = if m=0 then 1 else 0 := by
+  cases m with
+  | zero => simp [G]
+  | succ m =>
+    rw [pow_succ', ← mul_assoc, mul_comm (G BitR), G_bit, one_mul,
+      high_zero _ _ (by omega), if_neg (by omega)]
+
+def Ltop (L : BitR⟦X⟧) (m : ℕ) := coeff (2*m+2) (L*(1+X)^(2*m))
+
 section
-variable (f : F₂⟦X⟧) (hf : f = f^2 + X^2)
-include hf
+variable (L : BitR⟦X⟧) (hL : L=L^2+(X*G BitR)^2)
+include hL
 
-theorem half_even (n : ℕ) :
-    coeff (2*n) f = coeff n f + if n = 1 then 1 else 0 := by
-  have h := congrArg (coeff (2*n)) hf
-  rw [map_add, sq_even, coeff_X_pow] at h
-  simpa only [show (2*n = 2) = (n = 1) by simp] using h
+theorem even_Lprod (m : ℕ) :
+    L*(1+X)^(2*m) = (L*(1+X)^m)^2 + (X*G BitR*(1+X)^m)^2 := by
+  conv_lhs => lhs; rw [hL]
+  rw [Nat.mul_comm, pow_mul, add_mul, mul_pow L, mul_pow (X*G BitR)]
 
-theorem half_odd (n : ℕ) : coeff (2*n+1) f = 0 := by
-  have h := congrArg (coeff (2*n+1)) hf
-  rw [map_add, sq_odd, coeff_X_pow, if_neg (by omega), add_zero] at h
-  exact h
+theorem odd_Lprod (m k : ℕ) : coeff (2*k+1) (L*(1+X)^(2*m)) = 0 := by
+  rw [even_Lprod L hL, map_add, square_odd, square_odd, add_zero]
 
-theorem half_iff (n : ℕ) (hn : 0 < n) : coeff (2*n) f = 1 ↔ ∃ a : ℕ, n = 2^a := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rw [half_even f hf]
-    by_cases h : n = 1
-    · subst n
-      rw [if_pos rfl, half_odd f hf 0, zero_add]
-      exact iff_of_true rfl ⟨0,rfl⟩
-    rw [if_neg h, add_zero]
-    rcases Nat.even_or_odd n with ⟨k,hk⟩ | ⟨k,hk⟩
-    · rw [show n = 2*k by omega, ih k (by omega) (by omega)]
+theorem Ltop_step (m : ℕ) :
+    Ltop L m = coeff (m+1) (L*(1+X)^m) + (if m=0 then 1 else 0) := by
+  rw [Ltop, even_Lprod L hL, map_add, show 2*m+2=2*(m+1) by omega,
+    square_even, square_even, mul_assoc X, coeff_succ_X_mul, G_high]
+
+theorem Ltop_adj (m : ℕ) :
+    coeff (2*m+3) (L*(1+X)^(2*m+1)) = Ltop L m := by
+  rw [pow_succ, ← mul_assoc, mul_add, mul_one, map_add, coeff_succ_mul_X,
+    show 2*m+3=2*(m+1)+1 by omega, odd_Lprod L hL, zero_add]
+  rfl
+
+theorem Ltop_zero : Ltop L 0 = 1 := by
+  rw [Ltop_step L hL, odd_Lprod L hL 0 0]
+  simp
+
+theorem Ltop_even (m : ℕ) (hm : m ≠ 0) : Ltop L (2*m) = 0 := by
+  rw [Ltop_step L hL, odd_Lprod L hL, if_neg (by omega), add_zero]
+
+theorem Ltop_odd (m : ℕ) : Ltop L (2*m+1) = Ltop L m := by
+  rw [Ltop_step L hL, if_neg (by omega), add_zero, pow_succ, ← mul_assoc, mul_add,
+    mul_one, map_add, coeff_succ_mul_X, odd_Lprod L hL, add_zero]
+  rfl
+
+theorem Ltop_iff (m : ℕ) : Ltop L m = 1 ↔ ∃ a : ℕ, m+1 = 2^a := by
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    by_cases h : m=0
+    · subst m
+      exact iff_of_true (Ltop_zero L hL) ⟨0,rfl⟩
+    rcases Nat.even_or_odd m with ⟨k,hk⟩ | ⟨k,hk⟩
+    · rw [show m=2*k by omega, Ltop_even L hL k (by omega)]
+      constructor
+      · intro hz; exact (zero_ne_one hz).elim
+      · rintro ⟨a,ha⟩
+        cases a with
+        | zero => rw [pow_zero] at ha; omega
+        | succ a => rw [pow_succ] at ha; omega
+    · rw [show m=2*k+1 by omega, Ltop_odd L hL, ih k (by omega)]
       constructor
       · rintro ⟨a,ha⟩
         exact ⟨a+1, by rw [pow_succ]; omega⟩
@@ -1823,42 +1588,336 @@ theorem half_iff (n : ℕ) (hn : 0 < n) : coeff (2*n) f = 1 ↔ ∃ a : ℕ, n =
         cases a with
         | zero => rw [pow_zero] at ha; omega
         | succ a => rw [pow_succ] at ha; exact ⟨a,by omega⟩
-    · rw [show n = 2*k+1 by omega, half_odd f hf]
-      constructor
-      · intro hz; exact (zero_ne_one hz).elim
-      · rintro ⟨a,ha⟩
-        cases a with
-        | zero => rw [pow_zero] at ha; omega
-        | succ a => rw [pow_succ] at ha; omega
+end
+end
+end Trin
+namespace Trin
+noncomputable section
+open PowerSeries
+section
+variable {R : Type*} [CommRing R] (y : R) (d : R⟦X⟧)
+  (hd : (1 - C y*X^2)*d = 1)
+include hd
+
+theorem geom_even (m : ℕ) : coeff (2*m) d = y^m := by
+  have hd' : d = 1 + C y*(X*(X*d)) := by linear_combination hd
+  induction m with
+  | zero =>
+    have hi := congrArg (coeff 0) hd'
+    simpa using hi
+  | succ m ih =>
+    have hi := congrArg (coeff (2*m+2)) hd'
+    rw [map_add, coeff_one, if_neg (by omega), zero_add, coeff_C_mul, coeff_succ_X_mul,
+      coeff_succ_X_mul, ih, ← pow_succ'] at hi
+    rw [show 2*(m+1) = 2*m+2 by omega]
+    exact hi
+
+theorem geom_odd (m : ℕ) : coeff (2*m+1) d = 0 := by
+  have hd' : d = 1 + C y*(X*(X*d)) := by linear_combination hd
+  induction m with
+  | zero =>
+    have hi := congrArg (coeff 1) hd'
+    simpa [coeff_succ_X_mul, coeff_one] using hi
+  | succ m ih =>
+    have hi := congrArg (coeff (2*m+1+2)) hd'
+    rw [map_add, coeff_one, if_neg (by omega), zero_add, coeff_C_mul, coeff_succ_X_mul,
+      coeff_succ_X_mul, ih, mul_zero] at hi
+    rw [show 2*(m+1)+1 = 2*m+1+2 by omega]
+    exact hi
+
+theorem geom2_even (m : ℕ) : coeff (2*m) (d^2) = ((m:R)+1)*y^m := by
+  have hd' : d^2 = d + C y*(X*(X*d^2)) := by linear_combination d*hd
+  induction m with
+  | zero =>
+    have hi := congrArg (coeff 0) hd'
+    have he := geom_even y d hd 0
+    simpa using hi.trans (by simpa using he : coeff 0 (d+C y*(X*(X*d^2))) = 1)
+  | succ m ih =>
+    have hi := congrArg (coeff (2*(m+1))) hd'
+    rw [map_add, geom_even y d hd, coeff_C_mul, show 2*(m+1)=2*m+2 by omega,
+      coeff_succ_X_mul, coeff_succ_X_mul, ih] at hi
+    rw [show 2*(m+1) = 2*m+2 by omega, hi]
+    push_cast
+    ring
+
+theorem geom2_odd (m : ℕ) : coeff (2*m+1) (d^2) = 0 := by
+  have hd' : d^2 = d + C y*(X*(X*d^2)) := by linear_combination d*hd
+  induction m with
+  | zero =>
+    have hi := congrArg (coeff (2*0+1)) hd'
+    rw [map_add, geom_odd y d hd, coeff_C_mul, coeff_succ_X_mul] at hi
+    simpa using hi
+  | succ m ih =>
+    have hi := congrArg (coeff (2*(m+1)+1)) hd'
+    rw [map_add, geom_odd y d hd, coeff_C_mul, show 2*(m+1)+1 = 2*m+1+2 by omega,
+      coeff_succ_X_mul, coeff_succ_X_mul, ih, mul_zero, zero_add] at hi
+    rw [show 2*(m+1)+1 = 2*m+1+2 by omega]
+    exact hi
 end
 
-theorem half_parity (n : ℕ) (hn : 0 < n) :
-    ∃ t : ℤ, T (2*n) 8 (-3) = 2*t ∧ (Odd t ↔ ∃ a : ℕ, n = 2^a) := by
-  obtain ⟨L,hl⟩ := half_G
-  refine ⟨coeff (2*n) L, ?_, ?_⟩
-  · have h := congrArg (coeff (2*n)) hl
-    rw [cf_G, Int.cast_id, map_add, coeff_one, if_neg (by omega), zero_add, coeff_ofNat_mul] at h
-    exact h
-  · rw [← half_iff _ (half_equation L hl) n hn, modTwo, coeff_map, Int.coe_castRingHom]
-    rw [← sub_eq_zero, ← Int.cast_one (R:=F₂), ← Int.cast_sub,
-      ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_ofNat, Int.odd_iff]
-    omega
-end
-end SunOne
+def ratio2 : LaurentSeries BitR := hp BitR (X*(1+X)) ^ 2
 
-theorem sun_two_two_i :
-    ∀ (n : ℕ), 1 < n → ∃ z : ℤ, 0 < z ∧
-      (∑ k ∈ Finset.range n, (24 * k + 5 : ℤ) * 76 ^ (2 * (n - 1 - k)) *
-        ((Nat.centralBinom k : ℤ) * Arxiv.«2603.29973».T k 1 (-12) *
-          Arxiv.«2603.29973».T (2 * k) 8 (-3))) =
-      (n * Nat.centralBinom n : ℤ) * z ∧
-      (Odd z ↔ ∃ a : ℕ, n = 2 ^ a + 1) := by
-  rintro (_ | n) hn
+theorem den_bit : den16 X (vp BitR) = 1 - C ratio2*X^2 := by
+  letI := pChar BitR 2
+  unfold den16 ratio2 vp vX
+  simp only [map_pow, map_mul, map_add, map_one]
+  grind
+
+def lifted {R : Type*} [CommRing R] (l : R⟦X⟧) : P R := C (hp R l)
+
+def residual (L : BitR⟦X⟧) (d : P BitR) :=
+  rest16 X (vp BitR) (gp BitR) (lifted L) d
+
+theorem residual_eq (L : BitR⟦X⟧) (d : P BitR) :
+    residual L d =
+    C (hp BitR (X^2*G BitR^3))*d + C (hp BitR (L*X))*(X*d) +
+    C (hp BitR (L*X^2*(1+X)))*(X*(X*d^2)) := by
+  simp only [residual, rest16, gp, lifted, vp, vX, map_mul, map_add, map_one, map_pow]
+  ring
+
+theorem diag_hp {R : Type*} [CommRing R] {n : ℕ} {Y : P R} {f : R⟦X⟧}
+    (h : coeff n Y = hp R f) :
+    diag n Y = coeff (2*n+1) f := by
+  rw [diag_val, h, show 2*(n:ℤ)+1=↑(2*n+1:ℕ) by omega, hp_cf]
+
+section
+variable (L : BitR⟦X⟧) (d : P BitR) (hd : den16 X (vp BitR)*d=1)
+include hd
+
+theorem residual_odd (m : ℕ) : diag (2*m+1) (residual L d) = Ltop L m := by
+  rw [den_bit] at hd
+  have h : coeff (2*m+1) (residual L d) = hp BitR (L*(1+X)^(2*m)*X^(2*m+1)) := by
+    rw [residual_eq, map_add, map_add, coeff_C_mul, coeff_C_mul, coeff_C_mul,
+      geom_odd ratio2 d hd, coeff_succ_X_mul, geom_even ratio2 d hd, coeff_succ_X_mul]
+    have hz : coeff (2*m) (X*d^2) = 0 := by
+      cases m with
+      | zero => simp
+      | succ m =>
+        rw [show 2*(m+1)=2*m+1+1 by omega, coeff_succ_X_mul, geom2_odd ratio2 d hd]
+    rw [hz, mul_zero, mul_zero, zero_add, add_zero, ratio2, ← pow_mul, ← map_pow, ← map_mul]
+    congr 1
+    rw [mul_pow, pow_succ]
+    ring
+  rw [diag_hp h, show 2*(2*m+1)+1=(2*m+2)+(2*m+1) by omega, coeff_mul_X_pow]
+  rfl
+
+theorem residual_zero : diag 0 (residual L d) = 0 := by
+  rw [den_bit] at hd
+  have h : coeff 0 (residual L d) = hp BitR (X^2*G BitR^3) := by
+    have he := geom_even ratio2 d hd 0
+    rw [residual_eq, map_add, map_add, coeff_C_mul, coeff_C_mul, coeff_C_mul]
+    simp only [Nat.mul_zero, pow_zero] at he
+    rw [he, mul_one, coeff_zero_X_mul, coeff_zero_X_mul, mul_zero, mul_zero, add_zero, add_zero]
+  rw [diag_hp h, coeff_X_pow_mul', if_neg (by decide)]
+
+theorem residual_even_coeff (m : ℕ) :
+    coeff (2*m+2) (residual L d) =
+    hp BitR ((X^2*G BitR*(1+X)^(2*m) + ((m:BitR⟦X⟧)+1)*(L*(1+X)^(2*m+1))) * X^(2*m+2)) := by
+  rw [den_bit] at hd
+  rw [residual_eq, map_add, map_add, coeff_C_mul, coeff_C_mul, coeff_C_mul,
+    coeff_succ_X_mul, geom_odd ratio2 d hd, mul_zero, add_zero,
+    coeff_succ_X_mul, coeff_succ_X_mul, geom2_even ratio2 d hd,
+    show 2*m+2=2*(m+1) by omega, geom_even ratio2 d hd]
+  have he : X^2*G BitR^3*(X*(1+X))^(2*(m+1)) =
+      X^2*G BitR*(1+X)^(2*m)*X^(2*(m+1)) := by
+    rw [mul_pow, show 2*(m+1) = 2*m+2 by omega, pow_add (1+X : BitR⟦X⟧)]
+    linear_combination X^2*G BitR*(1+X)^(2*m)*X^(2*m+2)*((1+X)*G BitR+1) * G_bit
+  unfold ratio2
+  rw [← pow_mul, ← pow_mul, ← map_pow, ← map_pow, ← map_mul, he]
+  have ht : (↑m + 1 : LaurentSeries BitR) = hp BitR ((m:BitR⟦X⟧)+1) := by
+    rw [map_add, map_natCast, map_one]
+  rw [ht, ← map_mul, ← map_mul, ← map_add]
+  congr 1
+  rw [mul_pow X (1+X : BitR⟦X⟧), pow_succ (1+X : BitR⟦X⟧),
+    show 2*(m+1) = 2*m+2 by omega, pow_add X (2*m) 2]
+  ring
+end
+end
+end Trin
+namespace Trin
+noncomputable section
+open PowerSeries
+
+theorem G_extra (m : ℕ) :
+    coeff (2*m+3) (X^2*G BitR*(1+X)^(2*m)) = if m=0 then 1 else 0 := by
+  rw [mul_assoc, show 2*m+3=2*m+1+2 by omega, coeff_X_pow_mul]
+  cases m with
+  | zero =>
+    rw [Nat.mul_zero, pow_zero, mul_one, cf_G, tOne, Int.cast_ofNat]
+    decide
+  | succ m =>
+    rw [show 2*(m+1)=2*m+1+1 by omega, pow_succ', ← mul_assoc, mul_comm (G BitR),
+      G_bit, one_mul, high_zero _ _ (by omega), if_neg (by omega)]
+
+theorem residue_cancel (L : BitR⟦X⟧) (hL : L=L^2+(X*G BitR)^2) (m : ℕ) :
+    (if m=0 then 1 else 0) + ((m:BitR)*Ltop L m + Ltop L m) = 0 := by
+  by_cases h : m=0
+  · subst m
+    rw [Ltop_zero L hL]
+    decide
+  rw [if_neg h, zero_add]
+  rcases Nat.even_or_odd m with ⟨k,hk⟩ | ⟨k,hk⟩
+  · rw [show m=2*k by omega, Ltop_even L hL k (by omega), mul_zero, add_zero]
+  · rw [show (m:BitR)=1 by rw [hk]; push_cast; rw [two_mul, CharTwo.add_self_eq_zero, zero_add],
+      one_mul, CharTwo.add_self_eq_zero]
+
+theorem residual_even (L : BitR⟦X⟧) (d : P BitR) (hd : den16 X (vp BitR)*d=1)
+    (hL : L=L^2+(X*G BitR)^2) (m : ℕ) :
+    diag (2*m) (residual L d) = 0 := by
+  cases m with
+  | zero => exact residual_zero L d hd
+  | succ m =>
+    rw [show 2*(m+1)=2*m+2 by omega, diag_hp (residual_even_coeff L d hd m),
+      show 2*(2*m+2)+1=(2*m+3)+(2*m+2) by omega, coeff_mul_X_pow, map_add,
+      G_extra, add_mul (m:BitR⟦X⟧), one_mul, map_add, coeff_natCast_mul, Ltop_adj L hL]
+    exact residue_cancel L hL m
+
+theorem residual_iff (L : BitR⟦X⟧) (d : P BitR) (hd : den16 X (vp BitR)*d=1)
+    (hL : L=L^2+(X*G BitR)^2) (n : ℕ) :
+    diag n (residual L d) = 1 ↔ ∃ a : ℕ, 0 < a ∧ n+1 = 2^a := by
+  rcases Nat.even_or_odd n with ⟨m,hm⟩ | ⟨m,hm⟩
+  · rw [show n=2*m by omega, residual_even L d hd hL]
+    constructor
+    · intro h; exact (zero_ne_one h).elim
+    · rintro ⟨a,ha,h⟩
+      obtain _ | a := a
+      · omega
+      rw [pow_succ] at h
+      omega
+  · rw [show n=2*m+1 by omega, residual_odd L d hd, Ltop_iff L hL]
+    constructor
+    · rintro ⟨a,ha⟩
+      exact ⟨a+1, by omega, by rw [pow_succ]; omega⟩
+    · rintro ⟨a,ha,h⟩
+      obtain _ | a := a
+      · omega
+      rw [pow_succ] at h
+      exact ⟨a,by omega⟩
+end
+end Trin
+namespace Trin
+noncomputable section
+open PowerSeries
+section
+variable {R S' : Type*} [CommRing R] [CommRing S'] (f : R →+* S')
+
+def across := PowerSeries.map (hmap f)
+
+theorem across_diag (n : ℕ) (Y : P R) : f (diag n Y) = diag n (across f Y) := by
+  rw [diag_val, diag_val, across, coeff_map, hmap_cf]
+theorem across_X : across f X = X := map_X _
+theorem across_vp : across f (vp R) = vp S' := by
+  simp only [across, vp, vX, map_C, hmap_hp, map_X]
+theorem across_gp : across f (gp R) = gp S' := by
+  simp only [across, gp, map_C, hmap_hp, mapG]
+theorem across_F : across f (F (LaurentSeries R)) = F (LaurentSeries S') := mapF _
+theorem across_L (L : ℤ⟦X⟧) :
+    across f (lifted (reduceL R L)) = lifted (reduceL S' L) := by
+  have ht : PowerSeries.map f (reduceL R L) = reduceL S' L := by
+    ext n
+    rw [reduceL, reduceL, coeff_map, coeff_map, coeff_map,
+      Int.coe_castRingHom, Int.coe_castRingHom, map_intCast]
+  simp only [across, lifted, map_C, hmap_hp, ht]
+theorem gp_L (L : ℤ⟦X⟧) (hl : (1+X)*G ℤ=1+2*L) :
+    (1+vp R)*gp R=1+2*lifted (reduceL R L) := by
+  have h := congrArg (fun z => (C (hp R z) : P R)) (reduceL_eq (R:=R) L hl)
+  simp only [map_mul, map_add, map_ofNat, map_one] at h
+  exact h
+end
+
+def red2 : R16 →+* BitR := ZMod.castHom (by decide : 2 ∣ 16) BitR
+
+theorem parity16_aux (a t b : R16) (h : (2*a+1)*t=8*b) :
+    t = 8 ↔ red2 b = 1 := by
+  have h1 : ∀ x y : R16, (2*x+1)*y=8 ↔ y=8 := by decide
+  have h2 : ∀ y : R16, 8*y=8 ↔ red2 y=1 := by decide
+  rw [← h1 a t, h, h2]
+
+theorem parity16 (w a b c : P R16)
+    (hw : j (vp R16)*w = 1) (ha : (1+p1 (vp R16)*X)*a=1)
+    (hb : (1+p2 (vp R16)*X)*b=1) (hc : (1+p3 (vp R16)*w^2*X)*c=1)
+    (n : ℕ) : diag n (ans w a b c) = 8 ↔ ∃ k : ℕ, 0 < k ∧ n+1=2^k := by
+  letI := pChar R16 16
+  obtain ⟨L,hL⟩ := half_H
+  obtain ⟨d,hd,h⟩ := diag16 w a b c _ hw ha hb hc (gp_L L hL) n
+  have ht : den16 X (vp BitR)*across red2 d = 1 := by
+    have h' := congrArg (across red2) hd
+    simpa only [den16, map_mul, map_add, map_one, map_pow, map_ofNat, across_X, across_vp] using h'
+  rw [parity16_aux _ _ _ h, across_diag, map_mul, across_F, F_bit, one_mul]
+  have hm : across red2 (rest16 X (vp R16) (gp R16) (lifted (reduceL R16 L)) d) =
+      residual (reduceL BitR L) (across red2 d) := by
+    simp only [rest16, residual, map_add, map_mul, map_pow, map_one, across_X, across_vp,
+      across_gp, across_L]
+  rw [hm, residual_iff _ _ ht (L_square L hL)]
+
+theorem parity_map {R : Type*} [CommRing R] (f : R →+* R16) (w a b c : P R)
+    (hw : j (vp R)*w = 1) (ha : (1+p1 (vp R)*X)*a=1)
+    (hb : (1+p2 (vp R)*X)*b=1) (hc : (1+p3 (vp R)*w^2*X)*c=1)
+    (n : ℕ) : f (diag n (ans w a b c)) = 8 ↔ ∃ k : ℕ, 0 < k ∧ n+1=2^k := by
+  have tw := congrArg (across f) hw
+  have ta := congrArg (across f) ha
+  have tb := congrArg (across f) hb
+  have tc := congrArg (across f) hc
+  rw [across_diag]
+  simp only [ans, U, j, p1, p2, p3, B, f0, l1, l2, l3, map_one, map_ofNat, map_add,
+    map_mul, map_pow, map_sub, map_neg, across_X, across_vp, across_gp, across_F] at tw ta tb tc ⊢
+  exact parity16 (across f w) (across f a) (across f b) (across f c) tw ta tb tc n
+end
+end Trin
+
+namespace Trin
+open Arxiv.«2603.29973»
+
+theorem eight_odd (z : ℤ) : 8*(z:R16)=8 ↔ Odd z := by
+  have ht : 8*(z:R16)-8 = ((8*(z-1):ℤ):R16) := by push_cast; ring
+  rw [← sub_eq_zero, ht, ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_ofNat, Int.odd_iff]
+  omega
+
+theorem cancel16 (d : ℕ) (hd : d ≠ 0) (z : ℤ) (t : ZMod (16*d))
+    (h : (d:ZMod (16*d))*t = 8*((d:ZMod (16*d))*(z:ZMod (16*d)))) :
+    ZMod.castHom (dvd_mul_right 16 d) R16 t = 8*(z:R16) := by
+  let a : ℤ := ZMod.cast t
+  have ha : (a : ZMod (16*d)) = t := ZMod.intCast_zmod_cast _
+  have hh : (((d:ℤ)*(a-8*z):ℤ) : ZMod (16*d)) = 0 := by
+    rw [Int.cast_mul, Int.cast_natCast, Int.cast_sub, Int.cast_mul, Int.cast_ofNat, ha]
+    linear_combination h
+  have hv := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hh
+  rw [Nat.cast_mul, Nat.cast_ofNat, mul_comm (16:ℤ)] at hv
+  have h0 := (mul_dvd_mul_iff_left (show (d:ℤ) ≠ 0 by omega)).mp hv
+  have ht : ((a-8*z:ℤ):R16) = 0 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    simpa using h0
+  rw [← ha, map_intCast]
+  rw [Int.cast_sub, Int.cast_mul, Int.cast_ofNat] at ht
+  exact sub_eq_zero.mp ht
+
+theorem quotient_parity (n : ℕ) (z : ℤ) (hz : S (n+1) = D (n+1)*z) :
+    Odd z ↔ ∃ a : ℕ, 0 < a ∧ n+1 = 2^a := by
+  let d := 2*(n+1)*(n+1).centralBinom
+  have hd : d ≠ 0 := by
+    have := Nat.centralBinom_pos (n+1)
+    unfold d
+    positivity
+  have hD : D (n+1) = (d:ℤ) := by
+    simp only [D, d, Nat.cast_mul, Nat.cast_ofNat]
+  obtain ⟨w,a,b,c,hw,ha,hb,hc,h⟩ := existence n
+    (j_unit (show 16*d ≠ 0 by positivity))
+  have h' : (d:ZMod (16*d))*diag n (ans w a b c) = 8*((d:ZMod (16*d))*(z:ZMod (16*d))) := by
+    rw [hz, hD, Int.cast_mul, Int.cast_natCast] at h
+    simpa only [d,Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat] using h
+  rw [← eight_odd, ← cancel16 d hd z _ h']
+  exact parity_map _ w a b c hw ha hb hc n
+
+theorem sun_parity_proved (n : ℕ) (hn : 0 < n) : ∃ z : ℤ, 0 < z ∧
+    (∑ k ∈ Finset.range n, (-1 : ℤ) ^ k * (585 * k + 136) * 85 ^ (2 * (n - 1 - k)) *
+      ((Nat.centralBinom k : ℤ) * T k 8 (-9) * T (2 * k) 7 (-9))) =
+    (2 * n * Nat.centralBinom n : ℤ) * z ∧
+    (Odd z ↔ ∃ a : ℕ, 0 < a ∧ n = 2 ^ a) := by
+  obtain _ | n := n
   · omega
-  obtain ⟨z,hz,he⟩ := SunOne.integrality_one_proved (n+1) hn
-  obtain ⟨t,ht,hp⟩ := SunOne.half_parity n (by omega)
-  refine ⟨z,hz,he,?_⟩
-  rw [SunOne.parity_step n (by omega) z t he ht, hp]
-  simp
+  obtain ⟨z,hpos,hz⟩ := integrality_two_proved (n+1) hn
+  exact ⟨z,hpos,hz,quotient_parity n z hz⟩
 
-end SunTrinomialProofs.Conj2_2_i
+end Trin
+
+end SunTrinomialProofs.Conj2_3_i

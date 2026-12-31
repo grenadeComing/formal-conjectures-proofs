@@ -1,8 +1,10 @@
-import SunTrinomialProofs.Conj2_2_i
-import SunTrinomialProofs.Conj2_3_i
-import SunTrinomialProofs.Conj2_4_i
-import SunTrinomialProofs.Conj2_11_i
-import SunTrinomialProofs.Conj2_12_i
+module
+
+public import FormalConjecturesProofs.SunTrinomial.Conj2_2_i
+public import FormalConjecturesProofs.SunTrinomial.Conj2_3_i
+public import FormalConjecturesProofs.SunTrinomial.Conj2_4_i
+public import FormalConjecturesProofs.SunTrinomial.Conj2_11_i
+public import FormalConjecturesProofs.SunTrinomial.Conj2_12_i
 
 /-!
 # Five Type-X Integrality & Parity Conjectures from Zhi-Wei Sun (`arXiv:2603.29973v3`)
@@ -17,6 +19,8 @@ All five statements are stated directly in terms of `Arxiv.«2603.29973».T`
 (defined in `SunTrinomialProofs/Defs.lean`) and standard Mathlib definitions
 (`Nat.centralBinom`, `Nat.choose`, `Finset.range`, `Odd`).
 -/
+
+@[expose] public section
 
 open Arxiv.«2603.29973»
 

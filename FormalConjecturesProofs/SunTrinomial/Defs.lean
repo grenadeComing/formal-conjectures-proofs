@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Generalized Central Trinomial Coefficients
@@ -6,6 +8,8 @@ import Mathlib
 Definition of `T n b c`, matching Zhi-Wei Sun, *Various conjectural series identities*,
 `arXiv:2603.29973v3` (and `FormalConjectures.Arxiv.«2603.29973».TrinomialSeries`).
 -/
+
+@[expose] public section
 
 open Polynomial
 

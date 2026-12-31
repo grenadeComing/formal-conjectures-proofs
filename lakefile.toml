@@ -19,6 +19,3 @@ name = "AxiomAudit"
 
 [[lean_lib]]
 name = "Palomar"
-
-[[lean_lib]]
-name = "SunTrinomialProofs"

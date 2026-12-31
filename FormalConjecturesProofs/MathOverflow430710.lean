@@ -14,7 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Counterexample to MathOverflow 430710, formal-conjectures PR 13278
@@ -22,6 +24,8 @@ import Mathlib
 Use P = Q = Gaussian(16,2), R = Gaussian(4,2), S = Gaussian(5,1).
 The quotient polynomials have coefficients 0 and 1 respectively in degree three.
 -/
+
+@[expose] public section
 
 namespace Mathoverflow430710
 open Polynomial

@@ -16,7 +16,7 @@ together with verbatim wrappers matching `Arxiv.«2603.29973».integrality_one` 
 and prints the exact axioms each proof depends on.
 
 All five statements are stated directly in terms of `Arxiv.«2603.29973».T`
-(defined in `SunTrinomialProofs/Defs.lean`) and standard Mathlib definitions
+(defined in `FormalConjecturesProofs/SunTrinomial/Defs.lean`) and standard Mathlib definitions
 (`Nat.centralBinom`, `Nat.choose`, `Finset.range`, `Odd`).
 -/
 

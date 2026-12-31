@@ -12,7 +12,10 @@ All theorems below compile cleanly in pure Mathlib (`v4.36.0`) with `autoImplici
 
 | Problem | Target / Scope | Module | Palomar Package | Notes |
 |---|---|---|---|---|
-| **Zhi-Wei Sun Type X Trinomial Partial-Sum Integrality & Positivity** (`arXiv:2603.29973`, Conj. 2.3(i)) | [`Arxiv.«2603.29973».integrality_two`](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean#L81) (`research open`) | [`FormalConjecturesProofs/TrinomialSeriesIntegralityTwo.lean`](FormalConjecturesProofs/TrinomialSeriesIntegralityTwo.lean) | [`Palomar/TrinomialSeriesIntegralityTwo/`](Palomar/TrinomialSeriesIntegralityTwo/) | Full proof of integrality & positivity for all `n > 0` via quadratic Lyapunov energy bounds + bivariate Laurent creative telescoping over `ZMod (8d)` and `ZMod 8` (separate parity clause omitted, matching upstream docstring) |
+| **Zhi-Wei Sun Type-X Trinomial Series (5/5: Conj. 2.2(i), 2.3(i), 2.4(i), 2.11(i), 2.12(i))** (`arXiv:2603.29973v3`) | [`Arxiv.«2603.29973».integrality_one`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean#L74), [`integrality_two`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean#L84) (`research open`) + 3 Section 2 conjectures | [`SunTrinomialProofs.lean`](SunTrinomialProofs.lean) ([`SunTrinomialProofs/`](SunTrinomialProofs/)) | [`Palomar/TrinomialSeriesIntegralityTwo/`](Palomar/TrinomialSeriesIntegralityTwo/) | Full proofs of positivity/integrality and exact parity via bivariate creative telescoping; includes verbatim upstream wrappers |
+| **MathOverflow 430710 — Gaussian Binomial Inequality (Disproved)** (Amdeberhan 2022) | [PR #13278](https://github.com/google-deepmind/formal-conjectures/pull/13278) · [MO 430710](https://mathoverflow.net/questions/430710/inequality-on-polynomials) (`open`) | [`FormalConjecturesProofs/MathOverflow430710.lean`](FormalConjecturesProofs/MathOverflow430710.lean) | — | Disproved by `P = Q = [16 choose 2]_q`, `R = [4 choose 2]_q`, `S = [5 choose 1]_q`; `[q^3](P/S - Q/R) = -1` |
+| **OEIS A388277 — Multiples-of-Three Conjecture (Disproved)** (Karttunen, Nov 2026) | [PR #13248](https://github.com/google-deepmind/formal-conjectures/pull/13248) · [OEIS A388277](https://oeis.org/A388277) (`open`) | [`FormalConjecturesProofs/OEIS388277.lean`](FormalConjecturesProofs/OEIS388277.lean) | — | Disproved by 53-digit odd `k ≡ 2 (mod 3)` (`num(σ(2k)/(2k)) = 37,748,736 < 49,545,216 = τ(2k)`), certified via prime-power multiplicativity |
+| **Zhi-Wei Sun Type X Trinomial Partial-Sum Integrality & Positivity (Single-File Legacy Package)** (`arXiv:2603.29973`, Conj. 2.3(i)) | [`Arxiv.«2603.29973».integrality_two`](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/2603.29973/TrinomialSeries.lean#L81) (`research open`) | [`FormalConjecturesProofs/TrinomialSeriesIntegralityTwo.lean`](FormalConjecturesProofs/TrinomialSeriesIntegralityTwo.lean) | [`Palomar/TrinomialSeriesIntegralityTwo/`](Palomar/TrinomialSeriesIntegralityTwo/) | Original standalone 2.3(i) package retained unchanged for pinned Palomar submission compatibility |
 | **Forest Cuts Below `29n / 12` Edges** (Kaneko 2003; `arXiv:2409.17724`) | Partial threshold toward [`Arxiv.«2409.17724».forest_cut_of_edges_lt`](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Arxiv/2409.17724/ForestCuts.lean#L51) | [`FormalConjecturesProofs/ForestCuts29Twelfths.lean`](FormalConjecturesProofs/ForestCuts29Twelfths.lean) | [`Palomar/ForestCuts29Twelfths/`](Palomar/ForestCuts29Twelfths/) | Proves `m < min(3n - 6, 29n / 12)`, `n ≤ 11` full conjecture, and strict recovery of Bogdanov et al. (`arXiv:2505.16179`, `(19n - 28)/8`); full `3n - 6` conjecture remains open |
 | **WoW II Conjecture 40 — Unconditional Bounds & 14-Vertex Signature** | Partial progress toward [`WrittenOnTheWallII.GraphConjecture40.conjecture40`](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/WrittenOnTheWallII/GraphConjecture40.lean) | [`FormalConjecturesProofs/GraphConjecture40Bounds.lean`](FormalConjecturesProofs/GraphConjecture40Bounds.lean) | [`Palomar/GraphConjecture40Bounds/`](Palomar/GraphConjecture40Bounds/) | Unconditionally proves `f ≤ 8`, `b ≤ 13`, `α ≤ 6`, `n ≤ 13`, `n ≤ f + 4`, `b ≤ f + 3`, `f ≤ p + 3`, and pins any `≤ 14`-vertex counterexample to bipartite `(n, b, f, p) = (14, 14, 9, 4)` (Conjecture 40 itself remains open) |
 | **WoW II Conjecture 40 — `Lemma A°` (Forced Incidence Core)** | Open subproblem [`Lemma A°`](https://github.com/cozuya/wowii-conjecture-40/blob/290d1b28fd70038824fbba736e1bf47dd83aed01/paper/paper.tex#L499-L506) (`Wall40.Flow.forced_core_of_minimum_fvs`) | [`FormalConjecturesProofs/GraphConjecture40LemmaA.lean`](FormalConjecturesProofs/GraphConjecture40LemmaA.lean) | [`Palomar/GraphConjecture40LemmaA/`](Palomar/GraphConjecture40LemmaA/) | Standalone pure-Mathlib proof of existence + acyclic forced incidence core for arbitrary finite bipartite graphs with a minimum FVS (crediting `cozuya/wowii-conjecture-40` for the subproblem; Conjecture 40 itself remains open) |
@@ -34,10 +37,12 @@ All theorems below compile cleanly in pure Mathlib (`v4.36.0`) with `autoImplici
 
 ```text
 formal-conjectures-proofs/
+├── SunTrinomialProofs.lean           # All 5 Zhi-Wei Sun Type-X conjectures + upstream wrappers
+├── SunTrinomialProofs/               # Modular proofs for Conjectures 2.2(i), 2.3(i), 2.4(i), 2.11(i), 2.12(i)
 ├── FormalConjecturesProofs/          # Standalone Mathlib-only proof modules
 ├── Palomar/                          # Per-entry Palomar packages (Challenge/Solution/comparator.json/formalization.yaml)
-├── AxiomAudit.lean                   # Transitive #print axioms check for every theorem
-├── FormalConjecturesProofs.lean      # Root library import
+├── AxiomAudit.lean                   # Transitive #print axioms check for FormalConjecturesProofs
+├── FormalConjecturesProofs.lean      # Root library import for FormalConjecturesProofs
 ├── lean-toolchain                    # leanprover/lean4:v4.36.0
 ├── lakefile.toml                     # Pure Mathlib v4.36.0 configuration
 └── lake-manifest.json                # Locked dependency revisions
@@ -45,9 +50,21 @@ formal-conjectures-proofs/
 
 ## Verification
 
+All proof modules share a single pinned Mathlib environment (`v4.36.0`), and each result can be compiled independently without building the rest of the repository:
+
 ```bash
 lake exe cache get
-lake build
+
+# Verify individual open-conjecture proofs/disproofs (fast, modular)
+lake build FormalConjecturesProofs.MathOverflow430710
+lake build FormalConjecturesProofs.OEIS388277
+lake build SunTrinomialProofs
+
+# Verify any other single module
+lake build FormalConjecturesProofs.PCPTwoDecidable
+
+# Verify the full legacy FormalConjecturesProofs suite + AxiomAudit
+lake build FormalConjecturesProofs AxiomAudit
 ```
 
 ## Attribution & Disclosure

@@ -1,6 +1,5 @@
 name = "FormalConjecturesProofs"
 version = "0.1.0"
-defaultTargets = ["FormalConjecturesProofs", "AxiomAudit"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -20,3 +19,6 @@ name = "AxiomAudit"
 
 [[lean_lib]]
 name = "Palomar"
+
+[[lean_lib]]
+name = "SunTrinomialProofs"
